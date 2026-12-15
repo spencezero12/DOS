@@ -36,6 +36,6 @@ assert(H.reboots==2 and disk["dos/etc/shadow"]==shadow and disk["dos/home/sam/wo
 assert(disk["other"]=="foreign" and disk["dos/.startup-original"]=="-- foreign startup marker\n")
 local after=boots({"sam","example2","sudo apt update","example2","sudo apt install dos-desktop-full","example2",
     "dde --autostart on","dde --autostart off","sudo craftos","example2"})
-assert(after.has("dos-desktop-full") and after.has("hello") and after.version=="1.0.0-dev.2",table.concat(H.printed,"\n"))
+assert(after.has("dos-desktop-full") and after.has("hello") and after.version=="1.0.0-dev.3",table.concat(H.printed,"\n"))
 assert(not after.preferences({u=after.users.users.sam,cwd="/home/sam"}).autostart)
-H.report("PASS dev.1 to dev.2, cancellation, migration, shadow, user file, previous startup, packages and autostart",offline and "offline" or "online",H.used())
+H.report("PASS dev.1 to dev.3, cancellation, migration, shadow, user file, previous startup, packages and autostart",offline and "offline" or "online",H.used())

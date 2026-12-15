@@ -25,13 +25,14 @@ function N.resolve(base,link)
     if path2~="/" and link:match("^[^?]*/%??$") then path2=path2.."/" end
     return (N.url(origin..path2..suffix))
 end
-local function once(url,limit,headers,body,method)
+local function once(url,limit,headers,body,method,token)
     local opts={url=url,binary=true,timeout=12,redirect=false,headers=headers or {},body=body,method=method}
     local ok,h,_,bad=pcall(body and http.post or http.get,opts)
     if not ok then error("HTTP request interrupted or refused",0) end
     h=h or bad
     assert(h,"HTTP unavailable, denied or timed out")
     local success,code,data,head=pcall(function()
+        assert(not token or not token.cancel,"Cancelled")
         local code=h.getResponseCode()
         local head={}
         for k,v in pairs(h.getResponseHeaders()) do head[k:lower()]=v end
@@ -59,14 +60,14 @@ local function once(url,limit,headers,body,method)
     assert(success,code)
     return code,data,head
 end
-function N.request(url,limit,headers,body)
+function N.request(url,limit,headers,body,token)
     assert(N.enabled and http and http.get,"HTTP disabled in DOS or CC:Tweaked")
     url=N.url(url)
     for i=1,5 do
         assert(not N.active[url],"Request already running")
         N.active[url]=D.process.current and D.process.current.pid or true
         N.requests=N.requests+1
-        local ok,status,data,head=pcall(once,url,limit or 262144,headers,body)
+        local ok,status,data,head=pcall(once,url,limit or 262144,headers,body,nil,token)
         N.active[url]=nil
         if not ok then error(headers and "Private request failed" or status,0) end
         if status>=200 and status<300 then

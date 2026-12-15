@@ -56,7 +56,7 @@
     },
     {
       "Package": "dpx",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Packed RGB surfaces and differential sextant output",
       "Maintainer": "DOS project",
@@ -66,13 +66,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/graphics/dpx.lua",
-      "CodeHash": "d4aba52f3d27f58863b18e89c4c87e673620d24425c320a3244bb7c85f36a565",
-      "Installed-Size": 15197,
-      "SHA256": "e5354185a007e5bfc7929eba8b6566142d1204865d23c794da87072972f800ac"
+      "CodeHash": "4e8f5b5b80833dc3ec305c4ca44e028d0cc73b63f8d27ce760975b299b88f24e",
+      "Installed-Size": 17393,
+      "SHA256": "01b0686f1db3bedd3501850ff9d6473a4fb6a69c3ef18d084fa2defeaad95f48"
     },
     {
       "Package": "dgtk",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Window widgets, forms and layouts",
       "Maintainer": "DOS project",
@@ -84,13 +84,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/toolkit.lua",
-      "CodeHash": "7d648dedfa50f90a33ae8e6a8e846a8e7ba3d31b67f649f8db99307a2acb6465",
-      "Installed-Size": 7302,
-      "SHA256": "74e29613b7ca112b7ad04727496b8cf0d74fd1aecb213a2dbba1675b3d70ecec"
+      "CodeHash": "251f27b5d0c2235ef988332f399d27814315fe584afaa7aec96095be714563a9",
+      "Installed-Size": 7488,
+      "SHA256": "ab15e499bd2c80de6e8520d5d92ceb62e085e9cf77c8749256f89327b7321a90"
     },
     {
       "Package": "dwm",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Cooperative window compositor",
       "Maintainer": "DOS project",
@@ -102,13 +102,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/windows.lua",
-      "CodeHash": "709a424ff061760cf9ee71a5f9c5d250c1e7889f126208dc4286d759d1de71ad",
-      "Installed-Size": 9672,
-      "SHA256": "487f8fe091c71057a2d2558a72948225a22fd9d0ee8e84889cef427308b7511c"
+      "CodeHash": "697329bc13b369f0206f3fbc56ba34f2ceaf0719c271710273598e42b86e734e",
+      "Installed-Size": 13084,
+      "SHA256": "443a977b8a2bc2e719b6f3490fbee6e1bb9f875bf6ca76af0452b5ac967e11db"
     },
     {
       "Package": "dde-themes",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Desktop palettes",
       "Maintainer": "DOS project",
@@ -126,7 +126,7 @@
     },
     {
       "Package": "dde-wallpapers",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Background renderer and image cache",
       "Maintainer": "DOS project",
@@ -138,13 +138,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/wallpaper.lua",
-      "CodeHash": "fb78e3af8892d6ecae6794b4e50f2fae42e8a5d0e7d4912265536b2c72fb2232",
-      "Installed-Size": 2027,
-      "SHA256": "124a6cd024ae1e19ca5746f580f00a4edc5d2efa423c5db783163e8e2ee10cd2"
+      "CodeHash": "a7a135ae60c1dd4f97dc8a7f65b42dc8e14c86540059dd71307174607e1e127f",
+      "Installed-Size": 2078,
+      "SHA256": "aa91cbb2fa01e4b09897ba3dfe4ab3dc59ffc3b2f6779bc0336bd334d10dcbd3"
     },
     {
       "Package": "dde-core",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Desktop launcher, taskbar and input routing",
       "Maintainer": "DOS project",
@@ -158,13 +158,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/shell.lua",
-      "CodeHash": "2342f33c936f77350d690ba4871ce771aeba6cd99b9a772a6e9953858faf8583",
-      "Installed-Size": 15362,
-      "SHA256": "dded3ac9d2d1ace8dc9eb3d2b7b75b5a4fd950808659396eeb753fb9cc2c4218"
+      "CodeHash": "6dc3f822bedb7061ad10e77bf9fe861d7e71c39fce1429fea52299ac48dd4ef8",
+      "Installed-Size": 18340,
+      "SHA256": "c4543e32b1298c2cafc9b92dc075581d13d042afd792626478a2d4578e93dca0"
     },
     {
       "Package": "dde",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Desktop with files, terminal, editor and settings",
       "Maintainer": "DOS project",
@@ -185,7 +185,7 @@
     },
     {
       "Package": "das",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Background PCM, WAV and DFPWM mixer",
       "Maintainer": "DOS project",
@@ -201,7 +201,7 @@
     },
     {
       "Package": "dos-terminal",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Tabbed DSH console",
       "Maintainer": "DOS project",
@@ -219,7 +219,7 @@
     },
     {
       "Package": "dos-files",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "File manager and trash",
       "Maintainer": "DOS project",
@@ -237,7 +237,7 @@
     },
     {
       "Package": "dos-editor",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Tabbed source editor",
       "Maintainer": "DOS project",
@@ -255,7 +255,7 @@
     },
     {
       "Package": "dos-image-viewer",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Image viewer and wallpaper picker",
       "Maintainer": "DOS project",
@@ -267,13 +267,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/viewer.lua",
-      "CodeHash": "71d66c09ef10f191f8b0354b244c366daa56ed50a1f1359f5fce01ba9c998dac",
-      "Installed-Size": 4246,
-      "SHA256": "c3ee1e4174ffadedab60a45f6823938265ab4e08bcc05aff7dc59844bd612aff"
+      "CodeHash": "e22013777f7282f89bc6bf586a06729b6956d70ead16d2dcc1482ed2c6cebf3a",
+      "Installed-Size": 4818,
+      "SHA256": "080db66348aa4710b713ae233e6803fbcea92c3361a43eea4b53a348aa56e130"
     },
     {
       "Package": "dos-settings",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Preferences and accounts",
       "Maintainer": "DOS project",
@@ -285,13 +285,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/settings.lua",
-      "CodeHash": "806f30c02fbd572a3fef7da04319ce8734bfe9da9c63bc267531cc649100eeb1",
-      "Installed-Size": 7001,
-      "SHA256": "e4407a8d05d2a5f2090a1b5901520684b68ae0a243d77b465e3f9d585a82c4fc"
+      "CodeHash": "822a2fee60fbba1a205da4771983c7c7523e9c1409e823101e95641cab9da8e0",
+      "Installed-Size": 7347,
+      "SHA256": "24f6bf4af71f5384b70cb2e2bbe858ce842dd78a2f40e54c5ef5039f98e9d0e9"
     },
     {
       "Package": "dos-task-manager",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Task and hardware monitors",
       "Maintainer": "DOS project",
@@ -303,13 +303,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/tasks.lua",
-      "CodeHash": "e33d4dcd4065c95b849c2be64d17f33a5d64c2a977148740f2501038c72b03eb",
-      "Installed-Size": 1430,
-      "SHA256": "bddc2955f66f7d908c5ededc6925ea4dc25b49af11753d81630b62e193674e88"
+      "CodeHash": "a831bacb2572d1928107af4e0631d313b84e7a7c67919037980225bcea9b5262",
+      "Installed-Size": 1513,
+      "SHA256": "771d94c312bb5452c64b69c0bcacba6e7e3d0127d24318cb89ab03df723af188"
     },
     {
       "Package": "dos-software-center",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "APT and DPKG management",
       "Maintainer": "DOS project",
@@ -327,7 +327,7 @@
     },
     {
       "Package": "dos-browser",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Tabbed static browser",
       "Maintainer": "DOS project",
@@ -340,13 +340,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/browser.lua",
-      "CodeHash": "efbe61b09702757ff736ea4593632b8a8ddf1e79ebaeec4400a0782f25942e5b",
-      "Installed-Size": 7751,
-      "SHA256": "3217284cf5ce679354f3845af9c8e281e9cfcbf2c8b8c62e71788472fce6cbc2"
+      "CodeHash": "ba7fca75f8f1d63b2f0f1e34db0b9dcedb4a7e784f116b2fe264456d55d558fb",
+      "Installed-Size": 13161,
+      "SHA256": "1c34664685ba00af1f54b23a7cfae70016d9a817b3f2d4c8b46fe7327481d70f"
     },
     {
       "Package": "dos-discord",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Discord bot channel client",
       "Maintainer": "DOS project",
@@ -359,13 +359,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/discord.lua",
-      "CodeHash": "dfd561ea8eed58eb20b2a23a49892584978f4d0282a6c8db0eb6e3599335c886",
-      "Installed-Size": 14085,
-      "SHA256": "453dd2b65e025b3e1ea09704e6485af67e3a5c7afc958fb90669b668ef0b27ce"
+      "CodeHash": "07df2707be24ff81908d57f194ac3fd5927b0daaa7925d7625c7a9054300b416",
+      "Installed-Size": 15075,
+      "SHA256": "fa08cb62c5a3a50cdec6e1c52cd4e3a7e985b9572c3f56cc126950760a474d4a"
     },
     {
       "Package": "dos-media-player",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Audio library, spectrum and volume",
       "Maintainer": "DOS project",
@@ -384,7 +384,7 @@
     },
     {
       "Package": "dos-desktop-full",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "All desktop components",
       "Maintainer": "DOS project",

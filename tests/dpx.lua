@@ -45,3 +45,37 @@ local cache=G.cache(10)
 cache:put("a",12,7) cache:put("b",1,5)
 assert(not cache:get("a") and cache:get("b")==1)
 print(("PASS DPX. Two static frames: old 1938 cells %.4fs, DPX 969 cells %.4fs. One-cell edit %d"):format(baseline,elapsed,stats.changed))
+
+-- Exhaust every binary 2x3 pattern, including the implicit sixth bit.
+local pal={{0,0,0},{255,255,255}}
+for n=0,63 do
+    local s={}
+    for i=1,6 do s[i]=pal[1+math.floor(n/2^(i-1))%2] end
+    local c,f,b=D.image.cell(s,pal,true)
+    for i=1,6 do
+        local ink=math.floor((c:byte()-128)/2^(i-1))%2==1 and f or b
+        assert(pal[tonumber(ink,16)+1]==s[i])
+    end
+end
+print("PASS all 64 two-ink tiles")
+-- Fixed three-colour patches, two output inks. Measure reconstructed luma error.
+local shades={}
+for i=0,3 do shades[i+1]={i*85,i*85,i*85} end
+local old,new=0,0
+for a=0,240,16 do for b=0,240,16 do
+    local s={{a,a,a},{b,b,b},{32,32,32},{a,a,a},{b,b,b},{192,192,192}}
+    local function errorSum(quality)
+        local c,f,g=D.image.cell(s,shades,quality)
+        local e=0
+        for i=1,6 do
+            local ink=math.floor((c:byte()-128)/2^(i-1))%2==1 and f or g
+            e=e+(shades[tonumber(ink,16)+1][1]-s[i][1])^2
+        end
+        return e
+    end
+    local x,y=errorSum(false),errorSum(true)
+    assert(y<=x)
+    old,new=old+x,new+y
+end end
+assert(new<old)
+print("PASS 256 grey patches, squared error",old,new)

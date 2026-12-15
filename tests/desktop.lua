@@ -1,24 +1,6 @@
-local H=dofile("tests/mocks.lua")
+local H,D,K,flush,dispatch,key,start,writes=dofile("tests/desktop_env.lua")
 local disk=H.disk
-local noop=function() end
-os.date=os.date or function(s)
-    if s=="!*t" then return {year=2026,month=12,day=14} end
-    return "12:00"
-end
-local n=0
-keys=setmetatable({},{__index=function(t,k) n=n+1 t[k]=n return n end})
-local writes=0
-term.current=function() return term end
-term.getPaletteColor=function() return 1,1,1 end
-term.setPaletteColor,term.setCursorPos,term.clear=noop,noop,noop
-term.setTextColor,term.setBackgroundColor=noop,noop
-term.blit=function(s,f,b) assert(#s==#f and #s==#b) writes=writes+#s end
-H.input={"miko","es","sam","example1","example1","example2","example2","y"}
-assert(loadfile("dist/dos-offline.lua"))()
-H.input={"sam","example2","sudo apt update","example2","sudo apt install dos-desktop-full","example2","sudo craftos","example2"}
-assert(loadfile("/startup.lua"))()
-local D=assert(H.ctx)
-assert(D.has("dos-desktop-full") and D.exit=="craftos",table.concat(H.printed,"\n"))
+local function noop() end
 assert(D.fs.read(D.admin,"/usr/share/dpx.lua")==H.file("src/graphics/dpx.lua"))
 assert(not fs.exists("/dos/usr/share/dpx.lua") and D.fs.exists(D.admin,"/usr/share/dpx.lua"))
 assert(not pcall(D.fs.write,D.admin,"/usr/share/dpx.lua","edited"))
@@ -26,31 +8,8 @@ assert(not pcall(D.fs.remove,D.admin,"/usr/share/dpx.lua"))
 assert(table.concat(D.fs.list(D.admin,"/usr/share")," "):find("dpx.lua",1,true))
 assert(H.used()<380000)
 H.report("PASS offline shared read-only modules and full desktop. Bytes",H.used())
-D.exit=nil
-local K=D.process
-K.tasks,K.mail,K.timers,H.timers,H.events={},{},{},{},{}
-local function flush()
-    for i=1,300 do
-        K.drain()
-        local ready
-        for timer,t in pairs(H.timers) do if t<=H.time then ready=timer break end end
-        if ready then H.timers[ready]=nil K.dispatch("timer",ready)
-        elseif #K.mail==0 then return end
-    end
-    error("Unbounded work")
-end
-local function dispatch(...) K.dispatch(...) flush() end
-local function key(k) dispatch("key",keys[k]) end
-local function start(cmd)
-    local p=K.spawn(D.admin,"desktop test",function(t)
-        D.users.session(t,D.users.users.sam)
-        H.out,H.code=D.exec(t,cmd)
-    end,true)
-    flush()
-    return assert(D.desktop,H.out or ("Desktop failed "..p.state)),p
-end
 local m,p=start("startx")
-assert(m.w==51 and m.h==19 and writes>=969 and #m.windows==0)
+assert(m.w==51 and m.h==19 and writes()>=969 and #m.windows==0)
 local function healthy(w)
     assert(w and w.app and w.ui and not w.crash,w and (w.crash or w.name) or "No window")
     return w
@@ -87,6 +46,33 @@ assert(terminal.x==3 and terminal.y==4)
 dispatch("mouse_click",1,terminal.x+terminal.w-1,terminal.y+terminal.h)
 dispatch("mouse_drag",1,36,12) dispatch("mouse_up",1,36,12)
 assert(terminal.w==34 and terminal.h==8)
+local before=terminal.ui
+dispatch("mouse_click",1,terminal.x+2,terminal.y)
+dispatch("mouse_drag",1,9,5)
+assert(m.slide and m.slide.x==7 and terminal.ui==before)
+dispatch("mouse_drag",2,32,13)
+assert(terminal.x==7)
+dispatch("mouse_drag",1,10,5)
+dispatch("mouse_drag",1,11,6)
+dispatch("mouse_up",1,12,6)
+assert(terminal.x==10 and terminal.y==6 and not m.drag and m.slide.x==10)
+local saved=textutils.serialize(m.output.front)
+m.inputAt=os.epoch("utc") m:wake() flush()
+assert(textutils.serialize(m.output.front)==saved,"Incremental frame differs")
+-- Force a late frame, then let the scheduler recover without spinning.
+local clock=os.epoch
+local now=clock()
+local submit=m.output.present
+local cap=m.conf.fps
+os.epoch=function() return now end
+m.output.present=function(...) now=now+120 return submit(...) end
+local function redraw() m.inputAt=now m:wake() flush() end
+redraw()
+assert(m.dfr.hz<cap)
+m.output.present=submit
+for i=1,16 do now=now+50 redraw() end
+assert(m.dfr.hz==cap)
+os.epoch=clock
 key("f9") assert(terminal.restore) key("f9") assert(not terminal.restore)
 key("f8") assert(terminal.hidden) m:focus(terminal)
 key("f3") local files=healthy(m:active()) assert(files.name=="files")
@@ -98,6 +84,13 @@ key("f7") assert(terminal.w<51)
 key("f6") assert(m.space==2) m:workspace(1) flush()
 m:close(files,true) m:close(editor,true) flush()
 H.report("PASS startx, launcher, terminal, mouse move/resize, minimize, maximize, tiling, Files and Editor save")
+local settings=open("settings")
+assert(m.conf.profile=="Performance")
+for i,name in ipairs({"Balanced","Quality","Custom","Performance"}) do
+    click(settings,1,1) choose(settings,i%4+1)
+    assert(m.conf.profile==name and D.preferences(p).profile==name)
+end
+m:close(settings,true) flush()
 local app=open("software")
 click(app,6,1) paste(app,"hello")
 click(app,2,2) choose(app,3) choose(app,2)
@@ -143,6 +136,8 @@ assert(disk["dos/home/sam/progress"]=="playback\n")
 dispatch("speaker_audio_empty","left")
 assert(not D.audio.playing)
 m:close(media,true)
+paste(terminal,"image sky.ppm")
+assert(contents(terminal):find("F12",1,true) and not contents(terminal):find("Foreground required",1,true))
 paste(terminal,"dpx")
 assert(contents(terminal):find("102x57",1,true),contents(terminal))
 if romText then
@@ -169,15 +164,23 @@ local api={
 local secret="fixture.only"
 local rate=false
 local pending=false
+local webhooks=0
+local hook="https://discord.com/api/webhooks/123/"..secret
 local function request(o)
+    if o.url==hook.."?wait=true" then
+        assert(o.body:find('"parse":[]',1,true) and not o.headers.Authorization and not o.redirect)
+        webhooks=webhooks+1
+        return H.response('{"id":"42"}')
+    end
     if o.url==cdn then
+        if pending then os.pullEvent("reply_ready") end
         assert(not o.headers.Authorization)
         cdnFetches=cdnFetches+1
         return H.response(disk["dos/home/sam/sky.ppm"],200,{["Content-Type"]="image/x-portable-pixmap"})
     end
     if o.url=="https://web.test/" then
         pages=pages+1
-        return H.response('<html><h1>News</h1><script>unsafe</script><p style="color:red">Text</p><a href="/next">Follow</a><img src="'..cdn..'"></html>',200,{["Content-Type"]="text/html"})
+        return H.response('<html><h1>News</h1><script>unsafe</script><p style="color:red;background:blue;text-align:center;border:solid">Text &ntilde; &#xE9; </p><a href="/next">Follow</a><img src="'..cdn..'"></html>',200,{["Content-Type"]="text/html"})
     end
     if o.url=="https://web.test/next" then return H.response("Second page") end
     local path=assert(o.url:match("^https://discord%.com/api/v10(.*)"))
@@ -194,6 +197,14 @@ end
 http={get=request,post=request}
 local browser=open("browser","https://web.test/")
 assert(contents(browser):find("News",1,true) and not contents(browser):find("unsafe",1,true),contents(browser))
+assert(contents(browser):find("Text \241 \233",1,true),contents(browser))
+local function imageRow()
+    for i=4,browser.h do if browser.ui.buf[i][1]:find("[2 img]",1,true) then return i end end
+    error("No image link")
+end
+local row=imageRow()
+click(browser,1,row)
+assert(cdnFetches==1 and m:active()==browser and browser.ui.buf[row+1][1]:byte()>=128)
 send(browser,"key",keys.tab) choose(browser,3) choose(browser,1)
 assert(contents(browser):find("Second page",1,true),contents(browser))
 send(browser,"key",keys.backspace)
@@ -203,6 +214,15 @@ assert(browser.modal.field.value=="sky.ppm",browser.modal.field.value)
 send(browser,"key",keys.a,nil,nil,false,{ctrl=true})
 paste(browser,"copy.ppm")
 assert(disk["dos/home/sam/copy.ppm"]==disk["dos/home/sam/sky.ppm"])
+pending=true
+send(browser,"key",keys.tab) choose(browser,4) choose(browser,3)
+send(browser,"key",keys.a,nil,nil,false,{ctrl=true})
+paste(browser,"cancel.ppm")
+assert(browser.busy)
+send(browser,"key",keys.escape)
+dispatch("reply_ready")
+assert(not browser.busy and not disk["dos/home/sam/cancel.ppm"] and not D.net.active[cdn])
+pending=false
 m:close(browser,true)
 local originalCount=cdnFetches
 browser=open("browser",cdn)
@@ -221,6 +241,16 @@ assert(cdnFetches==originalCount+1 and disk["dos/home/sam/original.ppm"]==disk["
 m:close(photo,true) m:close(browser,true)
 local discord=open("discord")
 local function menu(i) send(discord,"key",keys.tab) choose(discord,i) end
+for i=1,2 do
+    menu(10)
+    assert(discord.modal.field.secret)
+    paste(discord,hook)
+    paste(discord,"@everyone example")
+    assert(webhooks==0)
+    choose(discord,i)
+    assert(webhooks==i-1)
+end
+assert(posts==0 and not contents(discord):find(secret,1,true))
 menu(1)
 assert(discord.modal.field.secret)
 send(discord,"paste",secret)

@@ -226,8 +226,23 @@ return function(w)
             end
         end)
     end
+    -- A separate, explicitly confirmed post. Never retain a URL for later sends.
+    local function webhook()
+        assert(not w.busy,"Wait for request")
+        w:ask("Webhook URL / private worlds only","",function(url)
+            assert(url:match("^https://discord%.com/api/webhooks/%d+/[%w_%-%.]+$"),"Expected Discord webhook")
+            w:ask("Post as webhook (no bot)","",function(msg)
+                assert(#msg>0 and #msg<=1900,"Message must be 1-1900 bytes")
+                w:confirm("Send as webhook "..url:match("/(%d+)/").."?",function()
+                    w:work(function() D.net.webhook(url,msg) end,function(ok)
+                        m:notify(ok and "Webhook sent" or "Webhook failed. Check access.")
+                    end)
+                end)
+            end)
+        end,true)
+    end
     local function options()
-        w:menu("Discord / bot",{"Connect","Servers","Channels","Older","Refresh","Find","Reply / files","Cancel reply","Disconnect"},function(i)
+        w:menu("Discord",{"Connect bot","Servers","Channels","Older","Refresh","Find","Reply / files","Cancel reply","Disconnect","Webhook (no bot)"},function(i)
             if i==1 then connect()
             elseif i==2 then list("Servers")
             elseif i==3 then list("Channels")
@@ -236,6 +251,7 @@ return function(w)
             elseif i==6 then w:ask("Search cached messages",query,function(s) query=s:lower() scroll=0 end)
             elseif i==7 then inspect(assert(selected or messages[1],"No message"))
             elseif i==8 then reply=nil
+            elseif i==10 then webhook()
             else
                 assert(not w.busy,"Wait for request")
                 token,bot,guild,channel,selected,reply=nil,nil,nil,nil,nil,nil
@@ -247,7 +263,7 @@ return function(w)
     local function draw(ui)
         local side=ui.w>=38 and 12 or 0
         ui:bar(1,{{"Menu",options},{"S",function() list("Servers") end},{"#",function() list("Channels") end},
-            {"Old",function() poll(true) end},{"Sync",function() poll() end},{"Bot",connect}})
+            {"Old",function() poll(true) end},{"Sync",function() poll() end},{"Bot",connect},{"Webhook",webhook}})
         local label=channel and "#"..channel.name or (guild and guild.name or "Discord")
         ui:label(1,2,label.." "..state.." "..(unread>0 and "+"..unread or ""),"9")
         if side>0 then
@@ -277,8 +293,10 @@ return function(w)
         ui:button(ui.w-4,ui.h,"Send",send,true)
     end
     return {live=true,draw=draw,tick=function()
-        if m:active()==w and scroll==0 then unread=0 end
-        if channel and token and not w.busy and time()>=nextPoll and time()>=limitUntil then poll() end
+        local clear=m:active()==w and scroll==0 and unread>0
+        if clear then unread=0 end
+        if channel and token and not w.busy and not w.modal and time()>=nextPoll and time()>=limitUntil then poll()
+        elseif not clear then return false end
     end,event=function(e,k,x,y,_,mods)
         if e=="mouse_scroll" then scroll=max(0,scroll-k*2)
         elseif e=="key" and k==keys.enter then send()

@@ -22,7 +22,7 @@ local function landscape(s,sky,low,back,front)
 end
 function M.make(p,w,h,conf,space,palette,mono)
     local name=conf.walls[space] or "dusk"
-    local key=table.concat({p.u.uid,w,h,conf.theme,name,conf.fit,conf.mode,conf.filter,conf.dither,mono and 1 or 0},"/")
+    local key=table.concat({p.u.uid,w,h,conf.profile or "",conf.theme,name,conf.fit,conf.mode,conf.filter,conf.dither,mono and 1 or 0},"/")
     for _,rgb in ipairs(palette) do key=key..string.char(table.unpack(rgb)) end
     local hit=M.cache:get(key)
     if hit then return hit end
@@ -41,7 +41,7 @@ function M.make(p,w,h,conf,space,palette,mono)
         local image=G.image(D.fs.read(p,name))
         s:fit(image,conf.fit,conf.filter)
     end
-    local out=G.convert(s,w,h,palette,{filter=conf.filter,dither=conf.dither,mono=mono})
+    local out=G.convert(s,w,h,palette,{quality=conf.profile=="Quality",filter=conf.filter,dither=conf.dither,mono=mono})
     s:release()
     return M.cache:put(key,out,w*h*3)
 end

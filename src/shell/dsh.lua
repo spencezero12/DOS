@@ -137,7 +137,10 @@ function D.invoke(p,a,input)
     if cmd then
         if a[1]=="--help" then return cmd.usage.."\n"..cmd.info.."\n" end
         assert(#a>=cmd.min and (not cmd.max or #a<=cmd.max),"Usage: "..cmd.usage)
-        if cmd.interactive and not (name=="lua" and a[1]) then assert(p.pid==K.focus,"Foreground required") end
+        if cmd.interactive and not (name=="lua" and a[1]) then
+            if p.pid~=K.focus and D.desktop then return "Use F12 to return to DSH, then run "..name.." there.\n",1 end
+            assert(p.pid==K.focus,"Foreground required")
+        end
         return cmd.fn(p,a,input,name)
     end
     local path=assert(D.locate(p,name),name..": command not found")

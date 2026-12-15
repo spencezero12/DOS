@@ -75,10 +75,16 @@ function UI:button(x,y,title,cb,active,hint)
     return x+#title+1
 end
 function UI:bar(y,items)
-    local x=1
-    for _,v in ipairs(items) do
-        if x+#v[1]-1<=self.w then x=self:button(x,y,v[1],v[2],v[3],v[4])
-        elseif x<=self.w then self:label(self.w,y,"+","3") break end
+    local x,total=1,#items-1
+    for _,v in ipairs(items) do total=total+#v[1] end
+    for i,v in ipairs(items) do
+        local title=v[1]
+        if total>self.w then
+            local n=#items-i+1
+            title=title:sub(1,max(1,floor((self.w-x+2)/n)-1))
+        end
+        if x+#title-1>self.w then break end
+        x=self:button(x,y,title,v[2],v[3],v[4] or v[1])
     end
 end
 function UI:progress(x,y,w,value,fn)

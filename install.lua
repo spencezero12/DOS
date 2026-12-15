@@ -1,8 +1,8 @@
 -- DOS source installer. Pin both the commit and the expected payload digest.
 -- The bootstrap carries its own verification primitive so no fetched code runs
 -- before verification. tools/build.py --pin updates only these two constants.
-local revision="8774c5a74113cb0d4ddfb7ccc9d64dab2aedaf38"
-local expected="1b59701201e3df24f8ff5fab8513563d1bcb8837273e711daae693866301eea3"
+local revision="5dad451480a00f210d65f80ab021c65e9e393c34"
+local expected="43069af172c1ee99cc947bff90b6fdda2580314ffded02f3b3d54c5b66c1c6be"
 local mode=...
 assert(http and http.get and fs and bit32 and textutils and os.getComputerID,"Requires CC:Tweaked with HTTP enabled")
 local function sha256(data)

@@ -32,7 +32,7 @@ Use `man NAME` or `NAME --help` in DSH. Replace example paths, PIDs, device name
 | `dos-update [check]` | Check develop or stage a verified update. The installer asks before replacing DOS. | `dos-update check` |
 | `dosconfig` | Choose language or accent. | `dosconfig` |
 | `dpkg -l \| -s\|-L\|-r NAME \| -i FILE.dospkg` | Manage local DOS packages. Dependencies must already be installed. | `dpkg -s hello` |
-| `dpx [MONITOR]` | Report character, sextant and virtual dimensions. | `dpx` |
+| `dpx [MONITOR\|calibrate]` | Show dimensions or check pointer mapping in DSH. Q exits. | `dpx` |
 | `dsh FILE [args]` | Run a DSH script with $1 to $9. | `dsh demo.dsh sam` |
 | `du [DIR] [NAME]` | Walk a tree without following links. find filters by substring. du counts bytes. | `du .` |
 | `echo [words]` | Print arguments separated by spaces. | `echo 'Hello DOS'` |
@@ -52,7 +52,7 @@ Use `man NAME` or `NAME --help` in DSH. Replace example paths, PIDs, device name
 | `hostname [NAME]` | Read or persist the system name. | `hostname miko` |
 | `id` | Show identity or console session. | `id` |
 | `if TEST THEN [ELSE]` | Run quoted commands conditionally. | `if 'grep hi notes' 'echo found' 'echo absent'` |
-| `image PATH_OR_URL [MONITOR]` | View PNG, BMP, PPM or NFP. Q closes. Remote images stay in memory. | `image photo.png right` |
+| `image PATH_OR_URL [MONITOR] [fast\|quality]` | View PNG, BMP, PPM or NFP. +/- zoom, arrows pan, F changes quality, Q closes. | `image photo.png right` |
 | `ip` | Show local CC ID, modem, HTTP availability and DOS traffic counters. | `ip` |
 | `jobs` | Show session jobs or all processes. | `jobs` |
 | `kill PID [STOP\|CONT\|TERM]` | Send a logical signal. Default TERM. | `kill 7 STOP` |

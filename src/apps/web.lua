@@ -1,19 +1,38 @@
 local D=...
 local N,U=D.net,D.tui
+-- CC glyphs use single bytes. Keep URL bytes intact and convert only visible text.
+function N.text(s,kind)
+    if not (kind and (kind:find("8859%-1") or kind:find("1252"))) then
+        s=s:gsub("\226\128[\147\148]","-"):gsub("\226\128[\152\153]","'"):gsub("\226\128[\156\157]",'"')
+        s=s:gsub("[\240-\244][\128-\191][\128-\191][\128-\191]","?")
+            :gsub("[\224-\239][\128-\191][\128-\191]","?")
+            :gsub("([\194-\223])([\128-\191])",function(a,b)
+                local n=(a:byte()-192)*64+b:byte()-128
+                return n>=160 and n<=255 and string.char(n) or "?"
+            end)
+    end
+    return s
+end
 local function entities(s)
-    local names={amp="&",quot='"',apos="'",lt="<",gt=">",nbsp=" "}
+    local names={amp="&",quot='"',apos="'",lt="<",gt=">",nbsp=" ",ndash="-",mdash="-",hellip="...",
+        aacute="\225",eacute="\233",iacute="\237",oacute="\243",uacute="\250",ntilde="\241",uuml="\252",
+        Aacute="\193",Eacute="\201",Iacute="\205",Oacute="\211",Uacute="\218",Ntilde="\209",copy="\169"}
     return (s:gsub("&([#%w]+);",function(k)
-        local n=tonumber(k:match("^#(%d+)$") or "")
-        if n and n>=32 and n<=255 then return string.char(n) end
+        local n=tonumber(k:match("^#(%d+)$") or "") or tonumber(k:match("^#[xX](%x+)$") or "",16)
+        if n then return n>=32 and n<=255 and string.char(n) or "?" end
         return names[k]
     end))
 end
-function N.html(s,base)
-    s=s:gsub("<!%-%-.-%-%->",""):gsub("<[sS][cC][rR][iI][pP][tT].-</[sS][cC][rR][iI][pP][tT]%s*>","")
+function N.html(s,base,block,kind)
+    s=s:gsub("[\1-\8]"," "):gsub("<!%-%-.-%-%->",""):gsub("<[sS][cC][rR][iI][pP][tT].-</[sS][cC][rR][iI][pP][tT]%s*>","")
         :gsub("<[sS][tT][yY][lL][eE].-</[sS][tT][yY][lL][eE]%s*>",""):gsub("%s+"," ")
     local links={}
     s=s:gsub("<([^<>]-)>",function(tag)
         local name=tag:lower():match("^/?([%w]+)")
+        if block and name and tag:sub(1,1)~="/" then
+            local layout=block(name,tag)
+            if layout then return layout end
+        end
         if (name=="a" or name=="img") and #links<100 then
             local key=name=="a" and "[hH][rR][eE][fF]" or "[sS][rR][cC]"
             local value=tag:match("%s"..key.."%s*=%s*\"([^\"]+)\"") or tag:match("%s"..key.."%s*=%s*'([^']+)'")
@@ -22,6 +41,7 @@ function N.html(s,base)
                 local ok,url=pcall(N.resolve,base,entities(value))
                 if ok then
                     links[#links+1]={url=url,image=name=="img"}
+                    if block and name=="img" then return ("\n[%d img]\n"):format(#links) end
                     return (" [%d%s] "):format(#links,name=="img" and " img" or "")
                 end
             end
@@ -29,11 +49,11 @@ function N.html(s,base)
         if name and (name:match("^h%d$") or name=="p" or name=="div" or name=="br" or name=="li" or name=="tr") then return "\n" end
         return " "
     end)
-    return entities(s:gsub(" +"," "):gsub("\n +","\n"):gsub("\n\n+","\n\n")),links
+    return entities(N.text(s,kind):gsub(" +"," "):gsub("\n +","\n"):gsub("\n\n+","\n\n")),links
 end
-local function view(data,side)
+local function view(data,side,mode)
     if not D.image then D.module("apps/image") end
-    D.image.view(data,side)
+    D.image.view(data,side,mode)
 end
 D.cmd("browser","URL","Browse static HTML and text. Enter opens numbered links, F2 saves, Q goes back.",function(p,a)
     local stack,url={},a[1]
@@ -66,10 +86,19 @@ D.cmd("browser","URL","Browse static HTML and text. Enter opens numbered links, 
         end
     end
 end,1,1,true)
-D.cmd("image","PATH_OR_URL [MONITOR]","View PNG, BMP, PPM or NFP. Q closes. Remote images stay in memory.",function(p,a)
+D.cmd("image","PATH_OR_URL [MONITOR] [fast|quality]","View PNG, BMP, PPM or NFP. +/- zoom, arrows pan, F changes quality, Q closes.",function(p,a)
     local data=a[1]:match("^https?://") and N.request(a[1],524288) or D.fs.read(p,a[1])
-    view(data,a[2])
-end,1,2,true)
+    local side,mode=a[2],a[3]
+    if not mode and (side=="fast" or side=="quality") then mode,side=side,nil end
+    assert(not mode or mode=="fast" or mode=="quality","Use fast or quality")
+    view(data,side,mode)
+end,1,3,true)
+function N.webhook(url,msg)
+    assert(#url<=512 and url:match("^https://discord%.com/api/webhooks/%d+/[%w_%-%.]+$"),"Expected Discord webhook")
+    assert(#msg>0 and #msg<=1900,"Message must be 1-1900 bytes")
+    local payload='{"allowed_mentions":{"parse":[]},"content":'..textutils.serializeJSON(msg)..'}'
+    N.request(url.."?wait=true",65536,{["Content-Type"]="application/json"},payload)
+end
 D.cmd("discord","read CHANNEL_ID | send","Read with a bot or send via webhook. Credentials are prompted and never saved.",function(_,a)
     local h={["Content-Type"]="application/json"}
     if a[1]=="read" then
@@ -93,8 +122,7 @@ D.cmd("discord","read CHANNEL_ID | send","Read with a bot or send via webhook. C
         assert(#msg>0 and #msg<=1900,"Message must be 1-1900 bytes")
         write("Send to Discord? [y/N] ")
         if read():lower()~="y" then return "Cancelled\n" end
-        local payload='{"allowed_mentions":{"parse":[]},"content":'..textutils.serializeJSON(msg)..'}'
-        N.request(url.."?wait=true",65536,h,payload)
+        N.webhook(url,msg)
         return "Sent\n"
     else error("Use discord read CHANNEL_ID or discord send") end
 end,1,2,true)
