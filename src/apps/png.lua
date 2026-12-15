@@ -12,11 +12,13 @@ for i=0,255 do
     for _=1,8 do n=bxor(shr(n,1),n%2==1 and 0xedb88320 or 0) end
     crc[i]=n
 end
+local function clock() return os.epoch and os.epoch("utc") or os.clock()*1000 end
 local function checksum(s)
+    local start=clock()
     local n=0xffffffff
     for i=1,#s do
         n=bxor(shr(n,8),crc[band(bxor(n,s:byte(i)),255)])
-        if i%32768==0 then D.pause() end
+        if i%8192==0 and clock()-start>=35 then D.pause() start=clock() end
     end
     return bxor(n,0xffffffff)
 end
@@ -41,6 +43,7 @@ local order={16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15}
 local lens={3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258}
 local dist={1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577}
 local function inflate(z,limit,sink)
+    local start=clock()
     local a,b=z:byte(1,2)
     assert(b and a%16==8 and a<128 and band(b,32)==0 and (a*256+b)%31==0,"Invalid zlib header")
     local pos,cur,left=3,0,0
@@ -95,7 +98,7 @@ local function inflate(z,limit,sink)
         x=(x+byte)%65521
         y=(y+x)%65521
         sink(byte)
-        if n%16384==0 then D.pause() end
+        if n%4096==0 and clock()-start>=35 then D.pause() start=clock() end
     end
     local final,blocks=0,0
     repeat
@@ -103,7 +106,7 @@ local function inflate(z,limit,sink)
         local kind=bits(2)
         blocks=blocks+1
         assert(blocks<=4096 and kind~=3,"Invalid deflate block")
-        if blocks%64==0 then D.pause() end
+        if blocks%64==0 and clock()-start>=35 then D.pause() start=clock() end
         if kind==0 then
             cur,left=0,0
             local len=bits(16)

@@ -267,9 +267,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/viewer.lua",
-      "CodeHash": "71d66c09ef10f191f8b0354b244c366daa56ed50a1f1359f5fce01ba9c998dac",
-      "Installed-Size": 4246,
-      "SHA256": "c3ee1e4174ffadedab60a45f6823938265ab4e08bcc05aff7dc59844bd612aff"
+      "CodeHash": "e22013777f7282f89bc6bf586a06729b6956d70ead16d2dcc1482ed2c6cebf3a",
+      "Installed-Size": 4818,
+      "SHA256": "080db66348aa4710b713ae233e6803fbcea92c3361a43eea4b53a348aa56e130"
     },
     {
       "Package": "dos-settings",
@@ -340,9 +340,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/browser.lua",
-      "CodeHash": "efbe61b09702757ff736ea4593632b8a8ddf1e79ebaeec4400a0782f25942e5b",
-      "Installed-Size": 7751,
-      "SHA256": "3217284cf5ce679354f3845af9c8e281e9cfcbf2c8b8c62e71788472fce6cbc2"
+      "CodeHash": "38784b1e3abddbd66588b24203bf00a9802830cc23e5da1f0013440928678ae8",
+      "Installed-Size": 12899,
+      "SHA256": "b7e6f73cd19365ff67ab38848f1cc2b7857188bc05823799e3862805894fa90c"
     },
     {
       "Package": "dos-discord",

@@ -150,13 +150,14 @@ local rate=false
 local pending=false
 local function request(o)
     if o.url==cdn then
+        if pending then os.pullEvent("reply_ready") end
         assert(not o.headers.Authorization)
         cdnFetches=cdnFetches+1
         return H.response(disk["dos/home/sam/sky.ppm"],200,{["Content-Type"]="image/x-portable-pixmap"})
     end
     if o.url=="https://web.test/" then
         pages=pages+1
-        return H.response('<html><h1>News</h1><script>unsafe</script><p style="color:red">Text</p><a href="/next">Follow</a><img src="'..cdn..'"></html>',200,{["Content-Type"]="text/html"})
+        return H.response('<html><h1>News</h1><script>unsafe</script><p style="color:red;background:blue;text-align:center;border:solid">Text &ntilde; &#xE9; </p><a href="/next">Follow</a><img src="'..cdn..'"></html>',200,{["Content-Type"]="text/html"})
     end
     if o.url=="https://web.test/next" then return H.response("Second page") end
     local path=assert(o.url:match("^https://discord%.com/api/v10(.*)"))
@@ -173,6 +174,14 @@ end
 http={get=request,post=request}
 local browser=open("browser","https://web.test/")
 assert(contents(browser):find("News",1,true) and not contents(browser):find("unsafe",1,true),contents(browser))
+assert(contents(browser):find("Text \241 \233",1,true),contents(browser))
+local function imageRow()
+    for i=4,browser.h do if browser.ui.buf[i][1]:find("[2 img]",1,true) then return i end end
+    error("No image link")
+end
+local row=imageRow()
+click(browser,1,row)
+assert(cdnFetches==1 and m:active()==browser and browser.ui.buf[row+1][1]:byte()>=128)
 send(browser,"key",keys.tab) choose(browser,3) choose(browser,1)
 assert(contents(browser):find("Second page",1,true),contents(browser))
 send(browser,"key",keys.backspace)
@@ -182,6 +191,15 @@ assert(browser.modal.field.value=="sky.ppm",browser.modal.field.value)
 send(browser,"key",keys.a,nil,nil,false,{ctrl=true})
 paste(browser,"copy.ppm")
 assert(disk["dos/home/sam/copy.ppm"]==disk["dos/home/sam/sky.ppm"])
+pending=true
+send(browser,"key",keys.tab) choose(browser,4) choose(browser,3)
+send(browser,"key",keys.a,nil,nil,false,{ctrl=true})
+paste(browser,"cancel.ppm")
+assert(browser.busy)
+send(browser,"key",keys.escape)
+dispatch("reply_ready")
+assert(not browser.busy and not disk["dos/home/sam/cancel.ppm"] and not D.net.active[cdn])
+pending=false
 m:close(browser,true)
 local originalCount=cdnFetches
 browser=open("browser",cdn)
