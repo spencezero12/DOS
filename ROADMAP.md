@@ -17,3 +17,22 @@ These are validation targets. A row requires the preceding gates. Features may l
 | 1.0.0-beta | P0 | Verify daily use on Advanced Computer, finalize documentation and the device matrix. |
 | 1.0.0-rc.1 | P0 | Freeze features. Reproduce artifacts, retest in Minecraft, resolve critical bugs. |
 | 1.0.0 | P0 | Complete checklist in docs/validation.md, obtain approval for main and publication. |
+
+## Optional desktop expansion
+
+Continue the 1.0.0 stabilization track. Do not promote on simulated results alone. The following gates build on the existing console.
+
+| Gate | Validation |
+| --- | --- |
+| G1 | Verify the baseline and safe migration from dev.1. Separate core updates from optional APT modules. |
+| G2 | Check DPX raster primitives, filters, clipping, palette and differential presentation. Measure against the previous viewer. |
+| G3 | Test DWM focus, overlapping surfaces, input ownership and failed workers. |
+| G4 | Exercise DGTK layouts, fields, lists and dialogs on compact screens. |
+| G5 | Start DDE, switch workspaces and restore the console and preferences. |
+| G6 | Perform actual file, editor, terminal, settings and software transactions. |
+| G7 | Test DAS samples, mixing, backpressure and speaker reconnection. |
+| G8 | Validate Discord with fixtures before any authorized private-channel tests. |
+| G9 | Verify browser history, static markup and downloads. |
+| G10 | Install a complete desktop or selected modules through APT and test SDK examples. |
+| G11 | Repeat builds and check tight quotas, interrupted transfers and rollback. |
+| G12 | Run the real Fabric and peripherals matrix, record limitations and request separate release approval. |
