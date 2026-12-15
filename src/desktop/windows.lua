@@ -47,6 +47,17 @@ end
 function W:send(...)
     if self.task and K.tasks[self.task.pid] and #K.mail<180 then K.post(self.task.pid,"ui",...) end
 end
+function W:work(fn,complete)
+    assert(not self.busy,"Request in progress")
+    self.busy=true
+    self.job=K.spawn(self.p,"io/"..self.name,function()
+        local result=table.pack(pcall(fn))
+        if not self.closed then
+            self.busy=false
+            self:send("done",complete,result)
+        end
+    end)
+end
 function W:refresh() self:send("refresh") end
 function W:ask(label,initial,accept,secret) T.dialog(self,label,initial,accept,secret) end
 function W:menu(label,items,accept) T.menu(self,label,items,accept) end
@@ -112,6 +123,7 @@ function M:close(w,force)
     local i=index(self.windows,w)
     if not i then return end
     if not force and w.app and w.app.beforeClose and not w.crash then w:send("close") return end
+    if w.job and K.tasks[w.job.pid] then pcall(K.signal,D.admin,w.job.pid,"TERM") end
     if w.app and w.app.dispose then pcall(w.app.dispose) end
     if w.task and K.tasks[w.task.pid] and w.task~=K.current then pcall(K.signal,D.admin,w.task.pid,"TERM") end
     if w.task then
@@ -135,7 +147,8 @@ function W:draw()
     self.wm:wake()
 end
 function W:event(e,k,x,y,twice,mods)
-    if e=="close" then
+    if e=="done" then k(table.unpack(x,1,x.n))
+    elseif e=="close" then
         if self.app.beforeClose then self.app.beforeClose() else self:close() end
     elseif e=="pulse" then
         if self.app.tick then self.app.tick() end

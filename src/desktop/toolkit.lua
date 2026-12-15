@@ -45,7 +45,7 @@ function Field:draw(ui,x,y,width)
     local a,b=self:range()
     ui:label(x,y,(s:sub(start+1)..(" "):rep(width)):sub(1,width),"0","e")
     local l=max(start,a)
-    if l<b then ui:label(x+max(0,l-start),y,s:sub(l+1,min(start+width,b)),"f","3") end
+    if not self.secret and l<b then ui:label(x+max(0,l-start),y,s:sub(l+1,min(start+width,b)),"f","3") end
     ui:label(x+self.pos-start,y,(s.." "):sub(self.pos+1,self.pos+1),"f","0")
 end
 local UI={}
