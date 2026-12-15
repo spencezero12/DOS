@@ -22,7 +22,7 @@ Cuando aparezca el indicador de **CraftOS**, ejecuta estas líneas. Usa un nombr
 
 ~~~sh
 cd /
-wget https://raw.githubusercontent.com/spencezero12/DOS/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua dos-next.lua
+wget https://raw.githubusercontent.com/spencezero12/DOS/b4450933a93c0f5a19c522b6a6ae85cd1790a12e/install.lua dos-next.lua
 dos-next update
 ~~~
 
@@ -36,7 +36,7 @@ En la raíz de CraftOS usa el mismo instalador, esta vez sin el argumento `updat
 
 ~~~sh
 cd /
-wget https://raw.githubusercontent.com/spencezero12/DOS/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua dos-next.lua
+wget https://raw.githubusercontent.com/spencezero12/DOS/b4450933a93c0f5a19c522b6a6ae85cd1790a12e/install.lua dos-next.lua
 dos-next
 ~~~
 
@@ -86,7 +86,7 @@ sudo apt upgrade
 startx
 ~~~
 
-Si se abre DDE automáticamente después de reiniciar, vuelve a DSH con F12 para ejecutar estos comandos. Si el escritorio no estaba instalado, sigue el paso 3 antes de ejecutar `startx`. Comprueba `df` antes de actualizar. Con el instalador anterior, escritorio y respaldo, la prueba de 1 MB dejó solo 18 442 bytes libres.
+Si se abre DDE automáticamente después de reiniciar, vuelve a DSH con F12 para ejecutar estos comandos. Si el escritorio no estaba instalado, sigue el paso 3 antes de ejecutar `startx`. Comprueba `df` antes de actualizar. Con el instalador anterior, escritorio y respaldo, la prueba de 1 MB dejó solo 18 304 bytes libres.
 
 También puedes consultar la versión en **Settings → System updates**. `apt upgrade` actúa sobre los paquetes. `dos-update` actualiza el sistema base y los módulos nativos ya instalados. La fuente de confianza es la rama de desarrollo, que puede recibir cambios sin certificación dentro del juego. Para repetir exactamente dev.3 usa la revisión fija del paso 1.
 

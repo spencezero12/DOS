@@ -2,9 +2,9 @@
 
 ## Current checkpoint · 1.0.0-dev.3
 
-The [payload](https://github.com/spencezero12/DOS/tree/5dad451480a00f210d65f80ab021c65e9e393c34) and [bootstrap](https://github.com/spencezero12/DOS/blob/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua) are pinned separately. The dev.2 recovery point on develop is ed42cd4dcabd94086f893438a1517e033ad74a28. Keep main and stable publication gated on owner approval and in-game validation.
+The [payload](https://github.com/spencezero12/DOS/tree/3fe858cedd42002982b980fc38fc92f505d38a6f) and [bootstrap](https://github.com/spencezero12/DOS/blob/b4450933a93c0f5a19c522b6a6ae85cd1790a12e/install.lua) are pinned separately. The dev.2 recovery point on develop is ed42cd4dcabd94086f893438a1517e033ad74a28. Keep main and stable publication gated on owner approval and in-game validation.
 
-- G1. Local migration from archived dev.2 through `dos-update check`, `sudo dos-update` and APT passed on simulated storage. Both dev.1 installer paths and cancellation also passed. Base files cost 158,886 bytes with minimum charges. The standalone installer uses 296,212 bytes.
+- G1. A follow-up transcript check caught a rollback-space error after the initial PR. The installer had already migrated every package. APT now skips the journal only for an empty upgrade. The regression rejects shell errors and checks rollback protection when a real upgrade lacks space. Local migration from archived dev.2 through `dos-update check`, `sudo dos-update` and APT passed on simulated storage. Both dev.1 installer paths and cancellation also passed. Base files cost 159,024 bytes with minimum charges. The standalone installer uses 296,350 bytes.
 - G2–G5. [Benchmarks, method and limitations](docs/performance.md) cover 51×19 input, desktop layers, adaptive rendering, PNGs, disk and pending HTTP. New tests compare incremental and full frames, force load and recovery, verify all binary sextants and restore image palettes on interruption.
 - G6–G11. Browser and webhook requests used fixtures only. Static markup and a limited style subset are supported. Live Discord, real input and display timing are unverified. [DOS Connect and DPX Extended](docs/extensions.md) are studies only.
 - G12. Repeat the [acceptance protocol](docs/validation.md) with the actual computer and a world backup. Do not infer client FPS from software timings.
