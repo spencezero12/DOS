@@ -1,0 +1,6 @@
+local c=assert(loadfile("src/security/sha256.lua"))()
+assert(c.hash("")=="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+assert(c.hash("abc")=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+assert(c.derive("password","salt",1)=="120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b")
+assert(c.derive("password","salt",2)=="ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43")
+print("PASS SHA-256 and PBKDF2")
