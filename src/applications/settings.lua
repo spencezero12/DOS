@@ -20,6 +20,21 @@ return function(w)
         row(name,function() c[key]=not c[key] apply(false) end,key)
     end
     pick("Theme","theme",{"night","dark","light","classic","mono"},true)
+    row("Theme editor",function()
+        local names={"Text","Accent","Window","Panel","Background","Reset custom colors"}
+        local slots={1,4,14,15,16}
+        w:menu("Customize palette",names,function(i)
+            if i==#names then c.palette={} apply(true) return end
+            local slot=slots[i]
+            local themes=D.ext("dde-themes")
+            local color=c.palette[slot] or (themes[c.theme] or themes.night)[slot]
+            w:ask(names[i].." #RRGGBB",("#%06X"):format(color),function(s)
+                assert(s:match("^#%x%x%x%x%x%x$"),"Invalid RGB")
+                c.palette[slot]=tonumber(s:sub(2),16)
+                apply(true)
+            end)
+        end)
+    end)
     row("Wallpaper",function()
         local options={"dusk","tide","plum","Solid color","Local image","Download image"}
         local function change(name)

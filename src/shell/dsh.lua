@@ -137,7 +137,7 @@ function D.invoke(p,a,input)
     if cmd then
         if a[1]=="--help" then return cmd.usage.."\n"..cmd.info.."\n" end
         assert(#a>=cmd.min and (not cmd.max or #a<=cmd.max),"Usage: "..cmd.usage)
-        if cmd.interactive then assert(p.pid==K.focus,"Foreground required") end
+        if cmd.interactive and not (name=="lua" and a[1]) then assert(p.pid==K.focus,"Foreground required") end
         return cmd.fn(p,a,input,name)
     end
     local path=assert(D.locate(p,name),name..": command not found")

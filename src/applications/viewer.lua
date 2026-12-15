@@ -24,7 +24,7 @@ return function(w,arg)
     return {draw=function(ui)
         ui:bar(1,{{"Open",choose},{"Fit",fit},{"Wall",wallpaper},{"URL",function() w:ask("Image URL","https://",open) end}})
         if not src then ui:label(1,3,"Open a PNG, BMP, PPM or NFP","8") return end
-        local nextKey=table.concat({ui.w,ui.h,m.conf.theme,m.conf.dither,m.conf.filter},":")
+        local nextKey=table.concat({ui.w,ui.h,m.conf.theme,tostring(m.pal),m.conf.dither,m.conf.filter},":")
         if key~=nextKey or not cache then
             local s=G.createSurface(ui.w*2,(ui.h-2)*3)
             s:fit(src,mode,m.conf.filter)

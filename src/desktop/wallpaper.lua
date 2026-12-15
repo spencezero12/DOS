@@ -5,15 +5,25 @@ local function landscape(s,sky,low,back,front)
     s:gradient(sky,low)
     s:circle(math.floor(s.w*.74),math.floor(s.h*.34),math.max(1,math.floor(s.h*.14)),0xf1d895,true)
     for z,c in ipairs({back,front}) do
+        local heights={}
         for x=1,s.w do
-            local y=math.floor(s.h*((z==1 and .60 or .78)+.10*math.sin(9*x/s.w+z)+.045*math.cos(20*x/s.w+z)))
-            s:fillRect(x,y,1,s.h-y+1,c)
+            heights[x]=math.floor(s.h*((z==1 and .60 or .78)+.10*math.sin(9*x/s.w+z)+.045*math.cos(20*x/s.w+z)))
+        end
+        -- Fill horizontal spans to avoid copying every row for every column.
+        for y=math.max(1,math.floor(s.h*.45)),s.h do
+            local first
+            for x=1,s.w+1 do
+                if heights[x] and heights[x]<=y then first=first or x
+                elseif first then s:fillRect(first,y,x-first,1,c) first=nil end
+            end
+            if y%96==0 and D.process.current then D.pause() end
         end
     end
 end
 function M.make(p,w,h,conf,space,palette,mono)
     local name=conf.walls[space] or "dusk"
     local key=table.concat({p.u.uid,w,h,conf.theme,name,conf.fit,conf.mode,conf.filter,conf.dither,mono and 1 or 0},"/")
+    for _,rgb in ipairs(palette) do key=key..string.char(table.unpack(rgb)) end
     local hit=M.cache:get(key)
     if hit then return hit end
     local v=G.modes[conf.mode]

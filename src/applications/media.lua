@@ -41,7 +41,7 @@ return function(w,arg)
             elseif i==8 then
                 local s=assert(A.channels.music,"No track")
                 assert(not s.path:match("^https?://"),"Choose local cover.png")
-                w.wm:open("viewer",D.fs.parent(s.path).."/cover.png")
+                w.wm:open("viewer",D.fs.parent(D.fs.resolve(p,s.path)).."/cover.png")
             elseif i==9 then
                 local names=A.devices()
                 w:menu("Output",names,function(j) cmd("device",names[j]) end)
@@ -60,7 +60,7 @@ return function(w,arg)
         end
         local y=ui.h
         ui:label(1,y,A.muted and "Mute" or ("V"..A.volume))
-        ui:progress(6,y,ui.w-5,A.volume/100,function(x) cmd("volume",tostring(floor(x*100+.5))) end)
+        ui:progress(6,y,ui.w-5,A.volume/100,function(x) cmd("volume",tostring(math.floor(x*100+.5))) end)
         if ui.h>6 then
             local plot=G.createSurface(ui.w*2,(ui.h-5)*3,0x191820)
             local width=math.max(1,math.floor(plot.w/16))

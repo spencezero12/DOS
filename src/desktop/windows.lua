@@ -53,7 +53,6 @@ function W:work(fn,complete)
     self.job=K.spawn(self.p,"io/"..self.name,function()
         local result=table.pack(pcall(fn))
         if not self.closed then
-            self.busy=false
             self:send("done",complete,result)
         end
     end)
@@ -147,7 +146,7 @@ function W:draw()
     self.wm:wake()
 end
 function W:event(e,k,x,y,twice,mods)
-    if e=="done" then k(table.unpack(x,1,x.n))
+    if e=="done" then self.busy=false k(table.unpack(x,1,x.n))
     elseif e=="close" then
         if self.app.beforeClose then self.app.beforeClose() else self:close() end
     elseif e=="pulse" then

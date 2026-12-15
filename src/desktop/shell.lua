@@ -53,7 +53,8 @@ local function setup(m)
     function m:background()
         local t=self.target
         local mono=not t.isColor() or self.conf.theme=="mono"
-        local colors=themes[self.conf.theme] or themes.night
+        local colors=D.copy(themes[self.conf.theme] or themes.night)
+        if not mono then for slot,rgb in pairs(self.conf.palette) do colors[slot]=rgb end end
         if t.isColor() then
             for i,c in ipairs(colors) do
                 local r,g,b=G.rgb(c)
@@ -261,6 +262,7 @@ local function input(m,e,k,x,y)
 end
 local function loop(m)
     setup(m)
+    if not m.safe and D.has("das") then D.ext("das").start(m.p) end
     m:background()
     if m.conf.restore then
         for _,v in ipairs(m.conf.session) do if m.apps[v.name] then m:open(v.name,nil,v) end end

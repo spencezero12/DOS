@@ -14,7 +14,7 @@ end
 G.rgb,G.pack,G.mix=rgb,pack,mix
 local function now() return os.epoch("utc") end
 local Surface={}
-Surface.__index=Surface
+Surface.__index=function(_,k) if k~="__index" then return Surface[k] end end
 function G.resolution(target,mode)
     local w,h=target.getSize()
     local v=G.modes[mode] or {w*2,h*3}
@@ -199,7 +199,14 @@ function Surface:sprite(src,x,y,w,h,opt)
 end
 function Surface:fit(src,mode,filter)
     if mode=="tile" then
-        for y=1,self.h,src.h do for x=1,self.w,src.w do self:sprite(src,x,y) end end
+        assert(src.w>0 and src.h>0,"Empty tile")
+        local repeatX=ceil(self.w/src.w)
+        for j=self.y1,self.y2 do
+            local tile=src.rows[(j-1)%src.h+1]:rep(repeatX)
+            local row=self.rows[j]
+            self.rows[j]=row:sub(1,self.x1*3-3)..tile:sub(self.x1*3-2,self.x2*3)..row:sub(self.x2*3+1)
+        end
+        damage(self,1,1,self.w,self.h)
         return
     end
     local w,h=src.w,src.h
