@@ -14,6 +14,7 @@ function M.new(owner,device,conf)
         output=G.output(device),dirty=true,notifications={},alive=true,workers={},apps={},serial=0},M)
 end
 function M:wake()
+    self.slide=nil
     self.dirty=true
     if self.alive and not self.pending and K.tasks[self.p.pid] then
         self.pending=true
@@ -39,6 +40,7 @@ function M:focus(w)
     table.remove(self.windows,i)
     self.windows[#self.windows+1]=w
     self.space,w.hidden=w.space,false
+    if w.deferred then w:refresh() end
     self:wake()
 end
 function M:cycle()
@@ -144,7 +146,7 @@ function W:draw()
         self.app.draw(ui)
         if self.modal then T.drawDialog(self,ui) end
     end
-    self.ui=ui
+    self.ui,self.deferred=ui,nil
     self.wm:wake()
 end
 function W:event(e,k,x,y,twice,mods)
@@ -181,7 +183,10 @@ function M:open(name,arg,place)
                 local event=table.pack(os.pullEvent("ui"))
                 local success,msg=pcall(w.event,w,table.unpack(event,2,event.n))
                 if not success then w.modal=nil self:notify(msg) end
-                if not w.closed then w:draw() end
+                if not w.closed then
+                    if w.hidden or w.space~=self.space then w.deferred=true
+                    elseif not (event[2]=="pulse" and w.name=="editor") then w:draw() end
+                end
             end
         end)
         if not ok then
@@ -271,23 +276,62 @@ function M:pointer(e,button,x,y,twice)
     end
     if e=="mouse_click" then self.clickTarget=nil end
 end
-function M:compose(base,only)
-    local a=G.canvas(self.w,self.h)
-    G.overlay(a,base,1,1)
-    local top=self:active()
-    for _,w in ipairs(self.windows) do
-        if not w.hidden and w.space==self.space and (not only or top==w) then
-            local title=(" "..w.title..(" "):rep(w.w)):sub(1,w.w-6).." - + x"
-            G.put(a,w.x,w.y,title,top==w and "f" or "0",top==w and "3" or "7")
-            if w.ui then
-                for j=1,w.h do
-                    local row=w.ui.buf[j]
-                    if row then G.put(a,w.x,w.y+j,row[1]:sub(1,w.w),row[2]:sub(1,w.w),row[3]:sub(1,w.w)) end
-                end
-            else G.put(a,w.x,w.y+1," Loading... ","0","d") end
-            if not w.full then G.put(a,w.x+w.w-1,w.y+w.h,"/","8","e") end
+-- Cache one window as complete immutable text/ink rows, including its chrome.
+-- Movement only splices those rows onto the previous underlying layer.
+local function stamp(a,x,y,rows)
+    local left=x-1
+    for j=1,#rows do
+        local at=y+j-1
+        local src,dst=rows[j],a[at]
+        if dst then
+            local suffix=x+#src[1]
+            for k=1,3 do dst[k]=dst[k]:sub(1,left)..src[k]..dst[k]:sub(suffix) end
         end
     end
-    return a
+end
+local function layer(w,focused)
+    local cached=w.layer
+    if cached and cached.ui==w.ui and cached.active==focused and cached.title==w.title
+        and cached.w==w.w and cached.h==w.h and cached.full==w.full then return cached end
+    local a=G.canvas(w.w,w.h+1,"d")
+    local title=(" "..w.title..(" "):rep(w.w)):sub(1,w.w-6).." - + x"
+    G.put(a,1,1,title,focused and "f" or "0",focused and "3" or "7")
+    if w.ui then G.overlay(a,w.ui.buf,1,2)
+    else G.put(a,1,2," Loading... ","0","d") end
+    if not w.full then G.put(a,w.w,w.h+1,"/","8","e") end
+    w.layer={rows=a,ui=w.ui,active=focused,title=w.title,w=w.w,h=w.h,full=w.full}
+    return w.layer
+end
+function M:compose(base,only)
+    local top=self:active()
+    self.slide=nil
+    for _,w in ipairs(self.windows) do
+        if not w.hidden and w.space==self.space and (not only or top==w) then
+            local rows=layer(w,w==top).rows
+            if w==top and not w.restore and not self.menu and self.target.isColor() then
+                local under={}
+                for y=2,self.h-1 do
+                    local r=base[y]
+                    under[y]={r[1],r[2],r[3]}
+                end
+                self.slide={under=under,frame=base,w=w,rows=rows,x=w.x,y=w.y}
+            end
+            stamp(base,w.x,w.y,rows)
+        end
+    end
+    return base
+end
+function M:moveFrame()
+    local slide=self.slide
+    local w=slide.w
+    local first,last=min(slide.y,w.y),max(slide.y,w.y)+w.h
+    for y=first,last do
+        local dst,src=slide.frame[y],slide.under[y]
+        dst[1],dst[2],dst[3]=src[1],src[2],src[3]
+    end
+    stamp(slide.frame,w.x,w.y,slide.rows)
+    local x1,x2=min(slide.x,w.x),max(slide.x,w.x)+w.w-1
+    slide.x,slide.y=w.x,w.y
+    return slide.frame,{x1,first,x2,last}
 end
 return M

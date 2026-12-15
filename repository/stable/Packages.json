@@ -66,9 +66,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/graphics/dpx.lua",
-      "CodeHash": "e953225ed57c1c1c603c5edd4ad9ee565c191ec0d674cd699fe08cbd6c4bb35f",
-      "Installed-Size": 15633,
-      "SHA256": "1c828dce46880b3a1d380eea74e685fde34f0d36269a523a0dee18cfb4f7bfb9"
+      "CodeHash": "65112b3df1a8628ebab3d50916c7b389e0fde6c6aed6cd0cb63274d58a9ea19a",
+      "Installed-Size": 16361,
+      "SHA256": "84581a5be1a4ff683853c368f90cee7aec667f95f16a52ca565c70b78bf6b37c"
     },
     {
       "Package": "dgtk",
@@ -102,9 +102,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/windows.lua",
-      "CodeHash": "e594c999496886cbfaf6581feb68f2e13d4ad1aab7de076f5f033c39239f214c",
-      "Installed-Size": 11273,
-      "SHA256": "f318262123cc57c015e30b3d42dd4f6c14b50610482b24ea52b8af719248fd8b"
+      "CodeHash": "77d175ebd77cc8ab03126a0373f901a19f853c426d5e46ed6f72ad024b87fd78",
+      "Installed-Size": 12939,
+      "SHA256": "e96dbf805322813ab778c6739bfca942a8bbc6bb0c89dce5faa9b21ca2dce06a"
     },
     {
       "Package": "dde-themes",
@@ -158,9 +158,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/shell.lua",
-      "CodeHash": "2a9a7bc8f67fbae0c59f15429c14d698207e66fba1948da96f33c6d6cc25aa87",
-      "Installed-Size": 15735,
-      "SHA256": "cc170c90605766c527603405a27f8f8970986cdd54713e68b5adb184ad56b944"
+      "CodeHash": "e3497cdf0eb0b2ae101a0e3a6cde02117f7bb6495ab23b81645e7d6e5062f11c",
+      "Installed-Size": 18214,
+      "SHA256": "90d45c9309eef50247bbac4de5d4bac3972087cf44903b0f2867eb687bc1653f"
     },
     {
       "Package": "dde",
@@ -285,9 +285,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/settings.lua",
-      "CodeHash": "806f30c02fbd572a3fef7da04319ce8734bfe9da9c63bc267531cc649100eeb1",
-      "Installed-Size": 7001,
-      "SHA256": "e4407a8d05d2a5f2090a1b5901520684b68ae0a243d77b465e3f9d585a82c4fc"
+      "CodeHash": "822a2fee60fbba1a205da4771983c7c7523e9c1409e823101e95641cab9da8e0",
+      "Installed-Size": 7347,
+      "SHA256": "24f6bf4af71f5384b70cb2e2bbe858ce842dd78a2f40e54c5ef5039f98e9d0e9"
     },
     {
       "Package": "dos-task-manager",
@@ -303,9 +303,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/tasks.lua",
-      "CodeHash": "e33d4dcd4065c95b849c2be64d17f33a5d64c2a977148740f2501038c72b03eb",
-      "Installed-Size": 1430,
-      "SHA256": "bddc2955f66f7d908c5ededc6925ea4dc25b49af11753d81630b62e193674e88"
+      "CodeHash": "a831bacb2572d1928107af4e0631d313b84e7a7c67919037980225bcea9b5262",
+      "Installed-Size": 1513,
+      "SHA256": "771d94c312bb5452c64b69c0bcacba6e7e3d0127d24318cb89ab03df723af188"
     },
     {
       "Package": "dos-software-center",

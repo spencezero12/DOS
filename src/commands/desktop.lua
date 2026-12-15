@@ -1,7 +1,20 @@
 local D=...
 local V=D.fs
-local defaults={theme="night",mode="native",fit="fill",filter="area",dither="none",fps=15,autostart=false,
+local defaults={theme="night",mode="native",fit="fill",profile="Performance",filter="nearest",dither="none",fps=30,autostart=false,
     restore=true,sound=true,panel=true,icons=true,monitor="",rotate=false,double=400,menuKey="f1",terminalKey="f2"}
+local profiles={
+    Performance={"native","nearest","none",30},
+    Balanced={"native","area","none",20},
+    Quality={"high","area","ordered",15}
+}
+function D.setProfile(c,name)
+    local v=profiles[name]
+    c.profile=v and name or "Custom"
+    if v then
+        c.mode,c.filter,c.dither,c.fps=table.unpack(v)
+        if name=="Performance" then c.rotate=false end
+    end
+end
 function D.preferences(p,reset)
     local path=p.u.home.."/.dde"
     local out=D.copy(defaults)
@@ -13,6 +26,8 @@ function D.preferences(p,reset)
         local ok,conf=pcall(function() return textutils.unserialize(V.read(p,path)) end)
         if ok and type(conf)=="table" then
             for k,v in pairs(defaults) do if type(conf[k])==type(v) then out[k]=conf[k] end end
+            -- Keep existing installations' tuning, including the old 15 Hz cap.
+            if not profiles[conf.profile] then out.profile="Custom" end
             if type(conf.walls)=="table" then
                 for i=1,3 do if type(conf.walls[i])=="string" then out.walls[i]=conf.walls[i] end end
             end

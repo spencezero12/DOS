@@ -44,6 +44,17 @@ local x,y=w.x+3,w.y
 dispatch("mouse_click",1,x,y) advance(100)
 local buf=w.ui
 cells,calls,frames,submits=0,0,0,0
+local cost=0
+local function instrument(fn)
+    return function(...)
+        local begin=cpu()
+        local a,b=fn(...)
+        cost=cost+cpu()-begin
+        return a,b
+    end
+end
+m.compose=instrument(m.compose)
+if m.moveFrame then m.moveFrame=instrument(m.moveFrame) end
 local n=400
 t=cpu()
 for i=1,n do
@@ -54,6 +65,7 @@ local drag=cpu()-t
 assert(w.ui==buf and frames>0 and submits>0)
 H.report(("Boot %.2f ms, window %.2f ms, idle requests %d/10s, drag %.2f ms/400 inputs, %.3f ms/input, %d presents, %d visible, %.1f cells/frame, %.1f blits/frame"):format(
     boot,window,idle,drag,drag/n,frames,submits,cells/frames,calls/frames))
+H.report(("DWM composition %.2f ms total"):format(cost))
 dispatch("mouse_up",1,w.x+3,w.y)
 m:close(w,true) flush() advance(100)
 D.fs.write(p,"bench.png",H.file("dist/test0.png"))

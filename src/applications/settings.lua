@@ -13,12 +13,18 @@ return function(w)
         row(name,function()
             local labels={}
             for _,v in ipairs(choices) do labels[#labels+1]=tostring(v) end
-            w:menu(name,labels,function(i) c[key]=choices[i] apply(repaint) end)
+            w:menu(name,labels,function(i)
+                c[key]=choices[i]
+                if key=="profile" then D.setProfile(c,c.profile)
+                elseif key=="fps" or key=="filter" or key=="mode" or key=="dither" then c.profile="Custom" end
+                apply(repaint)
+            end)
         end,key)
     end
     local function toggle(name,key)
-        row(name,function() c[key]=not c[key] apply(false) end,key)
+        row(name,function() c[key]=not c[key] if key=="rotate" then c.profile="Custom" end apply(false) end,key)
     end
+    pick("Profile","profile",{"Performance","Balanced","Quality","Custom"},true)
     pick("Theme","theme",{"night","dark","light","classic","mono"},true)
     row("Theme editor",function()
         local names={"Text","Accent","Window","Panel","Background","Reset custom colors"}

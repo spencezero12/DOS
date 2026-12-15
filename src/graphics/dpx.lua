@@ -275,7 +275,8 @@ local function sampleRow(src,w,h,y,opt,pal,state,x1,x2)
 end
 function G.canvas(w,h,bg)
     local a={w=w,h=h}
-    for y=1,h do a[y]={(" "):rep(w),("0"):rep(w),(bg or "f"):rep(w)} end
+    local s,f,b=(" "):rep(w),("0"):rep(w),(bg or "f"):rep(w)
+    for y=1,h do a[y]={s,f,b} end
     return a
 end
 function G.put(a,x,y,s,f,b)
@@ -283,6 +284,7 @@ function G.put(a,x,y,s,f,b)
     f,b=f or "0",b or "f"
     if #f==1 then f=f:rep(#s) end
     if #b==1 then b=b:rep(#s) end
+    if x==1 and #s==a.w then a[y][1],a[y][2],a[y][3]=s,f,b return end
     local start,stop=max(1,2-x),min(#s,a.w-x+1)
     for i,v in ipairs({s,f,b}) do
         local old=a[y][i]
@@ -324,38 +326,47 @@ function G.convert(s,w,h,pal,opt,prior)
 end
 function G.output(target)
     local out={front={},target=target,frames=0,started=now(),stats={}}
-    function out:present(a,inputTime)
+    function out:present(a,inputTime,region)
         local start=now()
         local changed,calls=0,0
-        for y=1,a.h do
+        local left,right=region and region[1] or 1,region and region[3] or a.w
+        for y=region and region[2] or 1,region and region[4] or a.h do
             local old,row=self.front[y],a[y]
             local function same(x)
                 return old and old[1]:byte(x)==row[1]:byte(x) and old[2]:byte(x)==row[2]:byte(x)
                     and old[3]:byte(x)==row[3]:byte(x)
             end
             if not old or old[1]~=row[1] or old[2]~=row[2] or old[3]~=row[3] then
-                local x=1
-                while x<=a.w do
+                local x=left
+                while x<=right do
                     if same(x) then x=x+1
                     else
                         local from=x
-                        repeat x=x+1 until x>a.w or same(x)
+                        repeat x=x+1 until x>right or same(x)
+                        -- One extra cell is cheaper than a second cursor move and blit.
+                        while x<right and not same(x+1) do
+                            x=x+1
+                            repeat x=x+1 until x>right or same(x)
+                        end
                         target.setCursorPos(from,y)
                         target.blit(row[1]:sub(from,x-1),row[2]:sub(from,x-1),row[3]:sub(from,x-1))
                         changed,calls=changed+x-from,calls+1
                     end
                 end
-                self.front[y]={row[1],row[2],row[3]}
+                if not old then old={} self.front[y]=old end
+                old[1],old[2],old[3]=row[1],row[2],row[3]
             end
         end
         self.frames=self.frames+1
+        if changed>0 then self.visible=(self.visible or 0)+1 end
         local finish=now()
         local stats=self.stats
         stats.changed,stats.calls,stats.present=changed,calls,finish-start
         if inputTime then stats.input=finish-inputTime end
         if finish-self.started>=1000 then
             stats.fps=self.frames*1000/(finish-self.started)
-            self.frames,self.started=0,finish
+            stats.visible=(self.visible or 0)*1000/(finish-self.started)
+            self.frames,self.visible,self.started=0,0,finish
         end
         return stats
     end

@@ -73,6 +73,7 @@ local function setup(m)
     end
     function m:workspace(n)
         self.space=n self:background()
+        for _,w in ipairs(self.windows) do if w.space==n and w.deferred and not w.hidden then w:refresh() end end
     end
     function m:windowMenu(w)
         self.menu={pos=1,items={
@@ -118,9 +119,7 @@ local function button(m,a,x,y,text,fn,fg,bg)
     G.put(a,x,y,text,fg or "0",bg or "e")
     m.hits[#m.hits+1]={x=x,y=y,last=x+#text-1,fn=fn}
 end
-local function paint(m)
-    if m.resize then m.resize:refresh() m.resize=nil end
-    local before=os.epoch("utc")
+local function compose(m)
     local active=m:active()
     local full=active and active.full
     local base=G.canvas(m.w,m.h)
@@ -188,9 +187,45 @@ local function paint(m)
             end
         end
     end
-    m.output.stats.compose=os.epoch("utc")-before
-    m.output:present(a,m.inputAt)
-    m.dirty,m.inputAt=false,nil
+    if notice and notice.untilTime>os.clock() then m.slide=nil end
+    return a
+end
+local function paint(m)
+    local before=os.epoch("utc")
+    if m.resize then
+        if not m.resize.closed then m.resize:refresh() end
+        m.resize,m.slide=nil,nil
+    end
+    local a,region
+    if m.motion and m.slide and m.slide.w==m:active() and not m.menu then a,region=m:moveFrame()
+    else a=compose(m) end
+    local stats=m.output.stats
+    stats.compose=os.epoch("utc")-before
+    m.output:present(a,m.inputAt,region)
+    local finish=os.epoch("utc")
+    local d=m.dfr
+    d.composed=d.composed+1
+    if finish-d.since>=1000 then
+        stats.composed=d.composed*1000/(finish-d.since)
+        d.composed,d.since=0,finish
+    end
+    local elapsed=finish-before
+    if d.target~=m.conf.fps then d.target,d.hz=m.conf.fps,m.conf.fps end
+    if elapsed>1000/d.hz then
+        d.hz=max(10,floor(d.hz*.72)) d.cool=0
+    elseif elapsed<650/d.hz then
+        d.cool=d.cool+1
+        if d.cool>=8 then d.hz=min(d.target,d.hz+5) d.cool=0 end
+    end
+    stats.target=d.hz
+    m.dirty,m.inputAt,m.motion=false,nil,nil
+    return finish
+end
+local function indicators(m)
+    local q=m.notifications[#m.notifications]
+    return table.concat({os.date("!%H:%M"),#D.sorted(K.tasks),D.net.enabled and http and 1 or 0,
+        D.audio and (D.audio.muted and -1 or D.audio.volume) or -2,
+        q and q.untilTime>os.clock() and q.untilTime or 0},":")
 end
 local function input(m,e,k,x,y)
     local active=m:active()
@@ -273,27 +308,38 @@ local function loop(m)
         for _,v in ipairs(m.conf.session) do if m.apps[v.name] then m:open(v.name,nil,v) end end
     end
     local pulse=K.timer(m.p,1)
-    local tick,last,minute=nil,0,0
-    paint(m)
+    local tick,minute=nil,0
+    m.dfr={target=m.conf.fps,hz=m.conf.fps,cool=0,composed=0,since=os.epoch("utc")}
+    local last=paint(m)
+    local previous=indicators(m)
     while m.alive and not D.exit do
         local e,k,x,y=os.pullEventRaw()
+        local urgent=false
         if e=="terminate" then break
         elseif e=="peripheral_detach" and k==m.side then break
-        elseif e=="dde_redraw" then m.pending=false
+        elseif e=="dde_redraw" then m.pending=false urgent=m.inputAt~=nil
         elseif e=="timer" and k==tick then tick=nil
         elseif e=="timer" and k==pulse then
             pulse=K.timer(m.p,1)
             minute=minute+1
-            for _,w in ipairs(m.windows) do
-                if w.app and w.app.tick and (w.app.live or (not w.hidden and w.space==m.space)) then w:send("pulse") end
+            local top=m:active()
+            for i=#m.windows,1,-1 do
+                local w=m.windows[i]
+                local visible=not w.hidden and w.space==m.space
+                if w.app and w.app.tick and (w.app.live or (visible and (top==w or not m.drag))) then w:send("pulse") end
                 if not K.tasks[w.task.pid] and not w.crash then w.crash="Stopped" w:draw() end
             end
-            if m.conf.rotate and minute%60==0 then
+            if m.conf.rotate and m.dfr.hz==m.dfr.target and not m.drag and minute%60==0 then
                 local a=m.conf.walls[m.space]
                 m.conf.walls[m.space]=a=="dusk" and "tide" or a=="tide" and "plum" or "dusk"
                 m:background()
             end
-            m.dirty=true
+            local status=indicators(m)
+            if status~=previous then m.dirty,m.slide=true,nil end
+            if os.epoch("utc")-last>=1000 then
+                local stats=m.output.stats
+                stats.composed,stats.fps,stats.visible=0,0,0
+            end
         elseif (e=="term_resize" and not m.side) or (e=="monitor_resize" and k==m.side) then
             m.w,m.h=m.target.getSize()
             if m.w<22 or m.h<10 then break end
@@ -306,15 +352,22 @@ local function loop(m)
             end
             m:background()
         elseif e=="key" or e=="key_up" or e=="char" or e=="paste" or e=="monitor_touch" or e:match("^mouse") then
-            m.inputAt=os.epoch("utc")
+            local menu=m.menu
+            urgent=e~="mouse_drag" or not m.drag or not m.drag.seen
+            if e=="mouse_drag" and m.drag then m.drag.seen=true end
+            if e~="key_up" then m.inputAt=os.epoch("utc") end
             local ok,why=pcall(input,m,e,k,x,y)
             if not ok then m:notify(why) end
-            m.dirty=true
+            if menu or m.menu or (e=="key" and (k==keys.f8 or (m.mods.ctrl and m.mods.alt)))
+                or ((e=="mouse_click" or e=="monitor_touch") and y==m.h) then m.dirty,m.slide=true,nil end
         end
-        if m.dirty and not tick then
-            local wait=1/m.conf.fps-(os.epoch("utc")-last)/1000
-            if wait>0 then tick=K.timer(m.p,wait)
-            else paint(m) last=os.epoch("utc") end
+        if m.dirty and m.alive then
+            local wait=1/m.dfr.hz-(os.epoch("utc")-last)/1000
+            if urgent or wait<=0 then
+                if tick then os.cancelTimer(tick) K.timers[tick]=nil tick=nil end
+                if not (m.motion and m.slide) then previous=indicators(m) end
+                last=paint(m)
+            elseif not tick then tick=K.timer(m.p,wait) end
         end
     end
     for _,id in pairs({tick,pulse}) do os.cancelTimer(id) K.timers[id]=nil end
