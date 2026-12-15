@@ -19,7 +19,13 @@ H.input={"sam","example2","sudo apt update","example2","sudo apt install dos-des
 assert(loadfile("/startup.lua"))()
 local D=assert(H.ctx)
 assert(D.has("dos-desktop-full") and D.exit=="craftos",table.concat(H.printed,"\n"))
-H.report("PASS offline desktop deployment. Bytes",H.used())
+assert(D.fs.read(D.admin,"/usr/share/dpx.lua")==H.file("src/graphics/dpx.lua"))
+assert(not fs.exists("/dos/usr/share/dpx.lua") and D.fs.exists(D.admin,"/usr/share/dpx.lua"))
+assert(not pcall(D.fs.write,D.admin,"/usr/share/dpx.lua","edited"))
+assert(not pcall(D.fs.remove,D.admin,"/usr/share/dpx.lua"))
+assert(table.concat(D.fs.list(D.admin,"/usr/share")," "):find("dpx.lua",1,true))
+assert(H.used()<380000)
+H.report("PASS offline shared read-only modules and full desktop. Bytes",H.used())
 D.exit=nil
 local K=D.process
 K.tasks,K.mail,K.timers,H.timers,H.events={},{},{},{},{}
@@ -149,6 +155,7 @@ if romText then
     m:close(installed,true)
 end
 local pages=0
+local cdnFetches=0
 local posts=0
 local cdn="https://cdn.discordapp.com/attachments/1/2/sky.ppm"
 local api={
@@ -165,7 +172,8 @@ local pending=false
 local function request(o)
     if o.url==cdn then
         assert(not o.headers.Authorization)
-        return H.response(disk["dos/home/sam/sky.ppm"])
+        cdnFetches=cdnFetches+1
+        return H.response(disk["dos/home/sam/sky.ppm"],200,{["Content-Type"]="image/x-portable-pixmap"})
     end
     if o.url=="https://web.test/" then
         pages=pages+1
@@ -196,6 +204,21 @@ send(browser,"key",keys.a,nil,nil,false,{ctrl=true})
 paste(browser,"copy.ppm")
 assert(disk["dos/home/sam/copy.ppm"]==disk["dos/home/sam/sky.ppm"])
 m:close(browser,true)
+local originalCount=cdnFetches
+browser=open("browser",cdn)
+local photo=healthy(m:active())
+assert(photo.name=="viewer" and cdnFetches==originalCount+1)
+send(photo,"mouse_scroll",-1)
+local center=contents(photo)
+assert(center:find("2x / arrows",1,true))
+send(photo,"key",keys.down)
+assert(contents(photo)~=center)
+send(photo,"key",keys.home)
+click(photo,10,1)
+send(photo,"key",keys.a,nil,nil,false,{ctrl=true})
+paste(photo,"original.ppm")
+assert(cdnFetches==originalCount+1 and disk["dos/home/sam/original.ppm"]==disk["dos/home/sam/sky.ppm"])
+m:close(photo,true) m:close(browser,true)
 local discord=open("discord")
 local function menu(i) send(discord,"key",keys.tab) choose(discord,i) end
 menu(1)

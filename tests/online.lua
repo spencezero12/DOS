@@ -63,3 +63,23 @@ assert(backup and disk[backup.."/etc/shadow"]==shadow)
 D=boot({"sam","example2","sudo craftos","example2"})
 assert(D.has("dos-desktop-full") and D.ext("dpx").convert)
 H.report("PASS dos-update in DSH, tamper rejection, module refresh, backup, reboot, user files, accounts and packages")
+-- Retain all three backups when testing media changes on a larger virtual disk.
+H.free=2000000
+H.input={"y"}
+assert(loadfile("dist/dos-offline.lua"))("update")
+D=boot({"sam","example2","dos-update check","sudo craftos","example2"})
+assert(D.packages.list().dpx.Bundled and not disk["dos/usr/share/dpx.lua"])
+assert(D.fs.read(D.admin,"/usr/share/dpx.lua")==H.file("src/graphics/dpx.lua"))
+D.packages.apply("remove",{"dos-desktop-full","dde","das","dos-discord","dos-media-player"})
+D.packages.apply("autoremove",{})
+assert(not D.has("dpx") and not D.fs.exists(D.admin,"/usr/share/dpx.lua"))
+assert(disk["dos/.system/src/graphics/dpx.lua"])
+D.packages.update()
+D.packages.apply("install",{"dos-desktop-full"})
+assert(D.ext("dpx").convert and D.packages.list().dpx.Bundled)
+H.input={"y"}
+install("update")
+D=boot({"sam","example2","sudo craftos","example2"})
+assert(not D.packages.list().dpx.Bundled and disk["dos/usr/share/dpx.lua"]==H.file("src/graphics/dpx.lua"))
+assert(not disk["dos/.system/src/graphics/dpx.lua"] and D.ext("dpx").convert)
+H.report("PASS online to offline update, removal, reinstall without network payloads and return to online layout")

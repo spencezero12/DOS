@@ -35,9 +35,10 @@ return function(w,arg)
             if hit then return hit end
             local data,head,base
             if localPath then data,head,base=D.fs.read(p,url),{},url
-            else data,head,base=N.request(url,262144) end
+            else data,head,base=N.request(url,524288) end
             local kind=(head["content-type"] or ""):lower()
-            if kind:find("image/",1,true) or data:sub(1,4)=="\137PNG" then return {image=base} end
+            if kind:find("image/",1,true) or data:sub(1,4)=="\137PNG" then return {image={path=base,bytes=data}} end
+            assert(#data<=262144,"Text page exceeds 256 KiB")
             assert(not data:find("%z"),"Binary file. Save it instead.")
             local text,links=data,{}
             if kind:find("html") or data:find("<[Hh][Tt][Mm][Ll]") or base:match("%.html?$") then

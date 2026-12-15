@@ -66,9 +66,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/graphics/dpx.lua",
-      "CodeHash": "e422acdef430db60b52ecef74525886b8a7403982922eb6ccd3daca55fbbc251",
-      "Installed-Size": 15114,
-      "SHA256": "4b4cdc423f58ef936cc291b97fa95d7551e8d948fe374ba271b541f9f5add0ff"
+      "CodeHash": "d4aba52f3d27f58863b18e89c4c87e673620d24425c320a3244bb7c85f36a565",
+      "Installed-Size": 15197,
+      "SHA256": "e5354185a007e5bfc7929eba8b6566142d1204865d23c794da87072972f800ac"
     },
     {
       "Package": "dgtk",
@@ -84,9 +84,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/toolkit.lua",
-      "CodeHash": "37254d26702d99f4bd0aa9585f822517ac3fb747427eb4ce4f7490d4070660ce",
-      "Installed-Size": 6930,
-      "SHA256": "998c387daa72dd740fbdc8278d4e38b7fa22f7699994be73dd7f2f2f50427fe4"
+      "CodeHash": "7d648dedfa50f90a33ae8e6a8e846a8e7ba3d31b67f649f8db99307a2acb6465",
+      "Installed-Size": 7302,
+      "SHA256": "74e29613b7ca112b7ad04727496b8cf0d74fd1aecb213a2dbba1675b3d70ecec"
     },
     {
       "Package": "dwm",
@@ -267,9 +267,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/viewer.lua",
-      "CodeHash": "b5075851fa2ffc5ad176897fb1e0555262ba7013f976ad4724b524c747f758d4",
-      "Installed-Size": 1520,
-      "SHA256": "ebc9519a9f0371bb65a1599706e5604f381a6f32237c6e7eab47ac633e761e4c"
+      "CodeHash": "71d66c09ef10f191f8b0354b244c366daa56ed50a1f1359f5fce01ba9c998dac",
+      "Installed-Size": 4246,
+      "SHA256": "c3ee1e4174ffadedab60a45f6823938265ab4e08bcc05aff7dc59844bd612aff"
     },
     {
       "Package": "dos-settings",
@@ -340,9 +340,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/browser.lua",
-      "CodeHash": "916c7054d7947b532f9a2430ae90fe8bab0f659af6e40590e5e9f168c3c65795",
-      "Installed-Size": 7671,
-      "SHA256": "ac8f945533feb07e866bfdacdde4f8a715c0cb25066f2d0b538879d62a55d1fe"
+      "CodeHash": "efbe61b09702757ff736ea4593632b8a8ddf1e79ebaeec4400a0782f25942e5b",
+      "Installed-Size": 7751,
+      "SHA256": "3217284cf5ce679354f3845af9c8e281e9cfcbf2c8b8c62e71788472fce6cbc2"
     },
     {
       "Package": "dos-discord",

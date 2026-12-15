@@ -240,7 +240,9 @@ local function sampleRow(src,w,h,y,opt,pal,state,x1,x2)
     local line,nextError={},{}
     local dx,dy=src.w/w,src.h/h
     for x=x1,x2 do
-        local p={rgb(src:sample((x-.5)*dx+.5,(y-.5)*dy+.5,opt.filter,dx,dy))}
+        local p
+        if dx==1 and dy==1 then p={src.rows[y]:byte(x*3-2,x*3)}
+        else p={rgb(src:sample((x-.5)*dx+.5,(y-.5)*dy+.5,opt.filter,dx,dy))} end
         if opt.dither=="ordered" then
             local d=(bayer[(y-1)%4+1][(x-1)%4+1]-7.5)*3
             for k=1,3 do p[k]=clamp(p[k]+d) end

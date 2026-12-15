@@ -189,7 +189,10 @@ local function prepare()
             if entry.Source and rec and rec.Source and not rec.removed then
                 local target="/usr/share/"..entry.Package..".lua"
                 assert(rec.Files[1]==target,"Unrecognized installed path")
-                local data=files[entry.Source] or get(stage..target)
+                local existing=get(stage..target)
+                assert(not (rec.Bundled and existing),"Unmanaged file conflicts with "..target)
+                local data=files[entry.Source] or existing
+                if not data and rec.Bundled then data=get("/dos/.system/"..entry.Source) end
                 if not data or crypto.hash(data)~=entry.CodeHash then
                     assert(revision and http,"Supply offline media for "..entry.Package)
                     local h,_,bad=http.get({url="https://raw.githubusercontent.com/spencezero12/DOS/"..revision.."/"..entry.Source,
@@ -203,7 +206,10 @@ local function prepare()
                     data=bytes
                 end
                 assert(data and crypto.hash(data)==entry.CodeHash,"Package update failed verification")
-                put(stage..target,data)
+                if files[entry.Source] then
+                    entry.Bundled=true
+                    if existing then fs.delete(stage..target) end
+                else put(stage..target,data) end
                 entry.auto=rec.auto
                 entry.Files={target}
                 installed[entry.Package]=entry

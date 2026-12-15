@@ -193,17 +193,26 @@ function A.apply(op,names,localPkg,optional)
         pkg=expand(pkg)
         if prev then
             for _,path in ipairs(prev.Files) do
-                if not pkg.Files[path] and not path:match("^/etc/") then changes[V.packagePath(path)]=false end
+                if not prev.Bundled and not pkg.Files[path] and not path:match("^/etc/") then changes[V.packagePath(path)]=false end
             end
         end
         local entry=D.copy(pkg)
         entry.Files=D.sorted(pkg.Files)
+        -- Offline installs keep the verified module once. Publish its VFS path
+        -- atomically with the status record. Ignore any flag from an index.
+        entry.Bundled=nil
+        if pkg.Source and D.read("/.system/"..official(pkg).Source)==pkg.Files["/usr/share/"..name..".lua"] then
+            entry.Bundled=true
+        end
         entry.auto=not manual and (not prev or prev.auto==true)
         for _,path in ipairs(entry.Files) do
             assert(not old[path] or old[path]==name,"File owned by another package")
             local exists=fs.exists("/dos"..path)
             assert(not exists or old[path]==name,"Unmanaged file "..path)
-            if not exists or not path:match("^/etc/") then changes[path]=pkg.Files[path] end
+            if entry.Bundled then
+                V.packagePath(path)
+                assert(not exists,"Physical file conflicts with bundled package "..name)
+            elseif not exists or not path:match("^/etc/") then changes[path]=pkg.Files[path] end
         end
         if prev then
             for _,path in ipairs(prev.Files) do
@@ -218,7 +227,7 @@ function A.apply(op,names,localPkg,optional)
         local keep={}
         for _,path in ipairs(r.Files) do
             V.packagePath(path)
-            if path:match("^/etc/") and not purge then keep[#keep+1]=path else changes[path]=false end
+            if path:match("^/etc/") and not purge then keep[#keep+1]=path elseif not r.Bundled then changes[path]=false end
         end
         if #keep>0 then r.Files,r.removed=keep,true else records[name]=nil end
     end
@@ -265,12 +274,19 @@ function D.has(name)
     local pkg=D.installed[name]
     return pkg~=nil and not pkg.removed
 end
+function D.cachedSource(path)
+    local name=path:match("^/usr/share/([a-z][a-z0-9%-]*)%.lua$")
+    if not name or not D.has(name) or not D.installed[name].Bundled then return end
+    local ref=A.trusted()[name]
+    if ref and ref.Source and ref.Source==D.installed[name].Source then return "/.system/"..ref.Source end
+end
 function D.ext(name)
     assert(D.has(name),"Run sudo apt update and sudo apt install "..name)
     local ref=assert(A.trusted()[name],"Unknown native package")
     assert(ref.Source,"Cannot load a metapackage")
     if loaded[name] then return loaded[name] end
-    local code=assert(D.read("/usr/share/"..name..".lua"),"Missing module. Reinstall "..name)
+    local path="/usr/share/"..name..".lua"
+    local code=assert(D.read(D.cachedSource(path) or path),"Missing module. Reinstall "..name)
     assert(D.hash(code)==ref.CodeHash,"Changed module. Reinstall "..name)
     local factory=assert(load(code,"@"..ref.Source,"t",_ENV))
     local result=assert(factory(D),"Missing module interface")

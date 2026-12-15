@@ -54,7 +54,11 @@ function T.new(w,h)
     return setmetatable({w=w,h=h,buf=G.canvas(w,h,"d"),hits={},focus=0},UI)
 end
 function UI:label(x,y,text,fg,bg)
-    G.put(self.buf,x,y,tostring(text):gsub("%c"," "),fg or "0",bg or "d")
+    text=tostring(text):gsub("%c"," ")
+    for _,color in ipairs({fg or "0",bg or "d"}) do
+        assert(type(color)=="string" and (#color==1 or #color==#text) and not color:find("[^0-9a-f]"),"Invalid DGTK ink")
+    end
+    G.put(self.buf,x,y,text,fg or "0",bg or "d")
 end
 function UI:area(x,y,w,h,fn,hint)
     self.hits[#self.hits+1]={x=x,y=y,w=w,h=h,fn=fn,hint=hint}
@@ -169,6 +173,10 @@ function T.handle(win,e,k,x,y,twice,mods)
         elseif m.field then m.field:edit(e,k,mods,win.wm.clip)
         elseif e=="key" and (k==keys.up or k==keys.down) then m.pos=clamp(m.pos+(k==keys.up and -1 or 1),#m.items)
         elseif e=="mouse_scroll" then m.pos=clamp(m.pos+k,#m.items) end
+    end
+    if e=="mouse_drag" and not m then
+        local slider=win.ui:hit(x,y)
+        if slider and slider.hint=="Drag to set" then slider.fn(k,x,y,twice) return true end
     end
     if e=="mouse_click" then
         local hit=win.ui:hit(x,y)
