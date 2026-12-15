@@ -127,10 +127,11 @@ local function compose(m)
     m.hits={}
     if m.conf.icons and not full then
         local pos=3
+        local step=m.h>=13 and 2 or 1
         for _,item in ipairs({{"terminal",">_ Shell"},{"files","[] Files"},{"browser","@  Web"},{"discord","#  Chat"},{"media","~  Music"}}) do
             if pos<m.h and D.has(m.apps[item[1]].pkg) then
                 button(m,base,2,pos,item[2],function() m:open(item[1]) end,"0","f")
-                pos=pos+2
+                pos=pos+step
             end
         end
     end

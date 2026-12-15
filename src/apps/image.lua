@@ -117,7 +117,30 @@ local function palette(data)
 end
 -- A sextant has five mask bits. Swap inks when the last sample is foreground.
 M.palette=palette
-function M.cell(s,pal)
+-- Test the original two means and the nearest ink for each sample.
+-- Restricting the search to this set bounds the cost at 28 pairs per cell.
+local function refine(s,pal,x,y)
+    local candidates,loss={},{}
+    local function add(i)
+        if loss[i] then return end
+        candidates[#candidates+1]=i
+        loss[i]={}
+        for j=1,6 do loss[i][j]=dist(s[j],pal[i]) end
+    end
+    add(x) add(y)
+    for i=1,6 do add(nearest(s[i],pal)) end
+    local best=math.huge
+    for i,a in ipairs(candidates) do
+        for j=i+1,#candidates do
+            local b=candidates[j]
+            local err=0
+            for k=1,6 do err=err+min(loss[a][k],loss[b][k]) end
+            if err<best then x,y,best=a,b,err end
+        end
+    end
+    return x,y
+end
+function M.cell(s,pal,quality)
     local a,b,wide=s[1],s[1],0
     for i=1,5 do for j=i+1,6 do
         local d=dist(s[i],s[j])
@@ -134,6 +157,7 @@ function M.cell(s,pal)
         end
     end
     local x,y=nearest(a,pal),nearest(b,pal)
+    if quality and wide>0 then x,y=refine(s,pal,x,y) end
     if dist(s[6],pal[x])<dist(s[6],pal[y]) then x,y=y,x end
     local mask=0
     for i=1,5 do if dist(s[i],pal[x])<dist(s[i],pal[y]) then mask=mask+2^(i-1) end end

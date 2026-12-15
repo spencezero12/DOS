@@ -66,9 +66,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/graphics/dpx.lua",
-      "CodeHash": "65112b3df1a8628ebab3d50916c7b389e0fde6c6aed6cd0cb63274d58a9ea19a",
-      "Installed-Size": 16361,
-      "SHA256": "84581a5be1a4ff683853c368f90cee7aec667f95f16a52ca565c70b78bf6b37c"
+      "CodeHash": "4e8f5b5b80833dc3ec305c4ca44e028d0cc73b63f8d27ce760975b299b88f24e",
+      "Installed-Size": 17393,
+      "SHA256": "01b0686f1db3bedd3501850ff9d6473a4fb6a69c3ef18d084fa2defeaad95f48"
     },
     {
       "Package": "dgtk",
@@ -84,9 +84,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/toolkit.lua",
-      "CodeHash": "7d648dedfa50f90a33ae8e6a8e846a8e7ba3d31b67f649f8db99307a2acb6465",
-      "Installed-Size": 7302,
-      "SHA256": "74e29613b7ca112b7ad04727496b8cf0d74fd1aecb213a2dbba1675b3d70ecec"
+      "CodeHash": "251f27b5d0c2235ef988332f399d27814315fe584afaa7aec96095be714563a9",
+      "Installed-Size": 7488,
+      "SHA256": "ab15e499bd2c80de6e8520d5d92ceb62e085e9cf77c8749256f89327b7321a90"
     },
     {
       "Package": "dwm",
@@ -138,9 +138,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/wallpaper.lua",
-      "CodeHash": "fb78e3af8892d6ecae6794b4e50f2fae42e8a5d0e7d4912265536b2c72fb2232",
-      "Installed-Size": 2027,
-      "SHA256": "124a6cd024ae1e19ca5746f580f00a4edc5d2efa423c5db783163e8e2ee10cd2"
+      "CodeHash": "a7a135ae60c1dd4f97dc8a7f65b42dc8e14c86540059dd71307174607e1e127f",
+      "Installed-Size": 2078,
+      "SHA256": "aa91cbb2fa01e4b09897ba3dfe4ab3dc59ffc3b2f6779bc0336bd334d10dcbd3"
     },
     {
       "Package": "dde-core",
@@ -158,9 +158,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/shell.lua",
-      "CodeHash": "e3497cdf0eb0b2ae101a0e3a6cde02117f7bb6495ab23b81645e7d6e5062f11c",
-      "Installed-Size": 18214,
-      "SHA256": "90d45c9309eef50247bbac4de5d4bac3972087cf44903b0f2867eb687bc1653f"
+      "CodeHash": "0bd5b3289e6a029e2e2f410ef7015fc773ad1d85476ca4c9be566deed67ff87b",
+      "Installed-Size": 18255,
+      "SHA256": "4dfcb17dafbf550a7acde7aeb863283382e8a1d80556d6917e865ce7a6960d9d"
     },
     {
       "Package": "dde",

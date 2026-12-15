@@ -140,15 +140,21 @@ local alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?-.:/ "
 local glyphs={"25755","65656","34443","65556","74647","74644","34553","55755","72227","11152","55655","44447",
     "57755","57555","25552","65644","25573","65655","34216","72222","55557","55552","55775","55255","55222","71247",
     "75557","26227","71247","71217","55711","74617","34757","71222","75757","75711","22202","61202","00700","00002","02020","11244","00000"}
+local font={}
+for i,rows in ipairs(glyphs) do
+    local dots={}
+    for j=1,5 do for k=0,2 do
+        if bit32.band(tonumber(rows:sub(j,j)),2^(2-k))~=0 then dots[#dots+1]={k,j-1} end
+    end end
+    font[alphabet:sub(i,i)]=dots
+end
 function Surface:text(x,y,str,c,scale)
     scale=scale or 1
     for i=1,#str do
-        local glyph=glyphs[alphabet:find(str:sub(i,i):upper(),1,true) or 38]
-        for j=1,5 do for k=0,2 do
-            if bit32.band(tonumber(glyph:sub(j,j)),2^(2-k))~=0 then
-                self:fillRect(x+((i-1)*4+k)*scale,y+(j-1)*scale,scale,scale,c)
-            end
-        end end
+        local glyph=font[str:sub(i,i):upper()] or font["?"]
+        for _,dot in ipairs(glyph) do
+            self:fillRect(x+((i-1)*4+dot[1])*scale,y+dot[2]*scale,scale,scale,c)
+        end
     end
 end
 function G.image(bytes)
@@ -180,6 +186,7 @@ end
 function Surface:sprite(src,x,y,w,h,opt)
     opt=opt or {}
     w,h=w or src.w,h or src.h
+    local slice=now()
     local a=opt.angle or 0
     local cos,sin=math.cos(a),math.sin(a)
     for j=max(0,self.y1-y),min(h-1,self.y2-y) do
@@ -203,7 +210,7 @@ function Surface:sprite(src,x,y,w,h,opt)
             self.rows[y+j]=line:sub(1,k)..table.concat(row)..line:sub(k+3*#row+1)
             damage(self,x+first,y+j,#row,1)
         end
-        if j%48==47 and D.process.current then D.pause() end
+        if j%4==3 and D.process.current and now()-slice>=35 then D.pause() slice=now() end
     end
 end
 function Surface:fit(src,mode,filter)
@@ -307,19 +314,36 @@ function G.convert(s,w,h,pal,opt,prior)
         right=min(w,ceil((r[3]+1)*w/s.w))
         bottom=min(h,ceil((r[4]+1)*h/s.h))
     end
+    -- Bounded to one conversion, so changes of palette and theme cannot leak.
+    local native=s.w==w*2 and s.h==h*3 and (not opt.dither or opt.dither=="none")
+    local tiles,count,slice={},0,now()
     for y=top,bottom do
         local line={}
-        for i=1,3 do line[i]=sampleRow(s,w*2,h*3,(y-1)*3+i,opt,pal,state,left*2-1,right*2) end
+        if not native then for i=1,3 do line[i]=sampleRow(s,w*2,h*3,(y-1)*3+i,opt,pal,state,left*2-1,right*2) end end
         local chars,fg,bg={},{},{}
         for x=left,right do
             local u=x*2
-            local six={line[1][u-1],line[1][u],line[2][u-1],line[2][u],line[3][u-1],line[3][u]}
-            local c,f,b=D.image.cell(six,pal)
+            local c,f,b
+            if native then
+                local j=y*3
+                local tile=s.rows[j-2]:sub(u*3-5,u*3)..s.rows[j-1]:sub(u*3-5,u*3)..s.rows[j]:sub(u*3-5,u*3)
+                local hit=tiles[tile]
+                if hit then c,f,b=hit[1],hit[2],hit[3]
+                else
+                    local six={}
+                    for k=1,6 do six[k]={tile:byte(k*3-2,k*3)} end
+                    c,f,b=D.image.cell(six,pal,opt.quality)
+                    if count<512 then tiles[tile]={c,f,b} count=count+1 end
+                end
+            else
+                local six={line[1][u-1],line[1][u],line[2][u-1],line[2][u],line[3][u-1],line[3][u]}
+                c,f,b=D.image.cell(six,pal,opt.quality)
+            end
             if opt.mono then f,b=f:gsub("1","f"),b:gsub("1","f") end
             chars[#chars+1]=c fg[#fg+1]=f bg[#bg+1]=b
         end
         G.put(dst,left,y,table.concat(chars),table.concat(fg),table.concat(bg))
-        if y%10==0 and D.process.current then D.pause() end
+        if D.process.current and now()-slice>=35 then D.pause() slice=now() end
     end
     s.dirty=nil
     return dst
