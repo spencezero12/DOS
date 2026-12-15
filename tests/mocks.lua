@@ -100,7 +100,7 @@ local function json(s)
     text=text:gsub("%[","{"):gsub("%]","}"):gsub("(v%d+x)%s*:","[%1]="):gsub("v(%d+)x",function(i) return words[tonumber(i)] end)
     return unserialize(text)
 end
-textutils={serialize=encode,unserialize=unserialize,unserializeJSON=json,serializeJSON=encode}
+textutils=romText or {serialize=encode,unserialize=unserialize,unserializeJSON=json,serializeJSON=encode}
 os.getComputerID=function() return 17 end
 os.version=function() return "Mock CraftOS" end
 os.epoch=function() H.serial=H.serial+1 return 1000000+H.serial end

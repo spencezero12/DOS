@@ -22,12 +22,14 @@ jobs:
           python3 tools/check.py
           cd dist
           sha256sum --check SHA256SUMS
+      - name: Validate on Cobalt 0.9.6 and CC ROM serializers
+        run: sh tools/cobalt.sh
       - name: Prepare review artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dos-development
           path: |
-            dist/*.lua
+            dist/dos-*.lua
             dist/*.json
             dist/*.dospkg
             dist/SHA256SUMS
