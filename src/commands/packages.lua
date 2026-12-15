@@ -17,7 +17,7 @@ local function status(r)
 end
 local function locked(fn)
     assert(not A.busy,"Package manager busy")
-    A.busy=true
+    A.busy=D.process.current and D.process.current.pid or true
     local ok,out=pcall(fn)
     A.busy=false
     if not ok then error(out,0) end

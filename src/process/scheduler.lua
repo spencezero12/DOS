@@ -35,6 +35,12 @@ function K.send(p,id,data)
     enqueue(id,"ipc",p.pid,data)
 end
 local function finish(p,code)
+    if D.net then
+        for url,owner in pairs(D.net.active) do
+            if owner==p.pid then D.net.active[url]=nil end
+        end
+    end
+    if D.packages and D.packages.busy==p.pid then D.packages.busy=false end
     if p.temporary then D.fs.cleanup(p) end
     p.state,p.code="TERMINATED",code
     K.tasks[p.pid]=nil

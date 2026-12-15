@@ -41,7 +41,7 @@ local function check(p,path,bit)
     if p.u.uid==0 then return end
     local m=stat(path)
     local i=p.u.uid==m.uid and 1 or (p.u.gid==m.gid and 2 or 3)
-    assert(bit32.band(tonumber(m.mode:sub(i,i)),bit)~=0,path..": permission denied")
+    assert(bit32.band(tonumber(m.mode:sub(i,i)),bit)==bit,path..": permission denied")
 end
 local function resolve(p,path,noFollow,depth)
     assert((depth or 0)<12,"Symlink loop")

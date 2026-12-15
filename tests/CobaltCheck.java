@@ -16,7 +16,7 @@ class CobaltCheck {
             CoreLibraries.debugGlobals(state);
             Bit32Lib.add(state);
             var files = new LuaTable();
-            for (String folder : new String[]{"tests", "src", "dist", "rootfs", "repository"}) {
+            for (String folder : new String[]{"tests", "src", "dist", "rootfs", "repository", "examples"}) {
                 try (var paths = Files.walk(Path.of(folder))) {
                     for (Path path : paths.filter(Files::isRegularFile).toList()) {
                         files.rawset(path.toString(), ValueFactory.valueOf(Files.readAllBytes(path)));
