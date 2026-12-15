@@ -125,6 +125,54 @@ assert(not pcall(D.packages.check,pkgs.hello))
 pkgs.hello.Files["/usr/bin/../../etc/passwd"]="x"
 assert(not pcall(D.packages.check,pkgs.hello))
 H.report("PASS local repository, dependencies, conflicts, config preservation, corruption, rollback and DPKG")
+dofile("tests/apps.lua")(H,D,p,run)
+run("groupadd lab; usermod sam lab")
+assert(D.users.users.sam.gid==D.users.groups.lab)
+run("groupdel lab",nil,1)
+run("usermod sam users; groupdel lab")
+H.input={"example3","example3"}
+run("useradd guest")
+assert(D.users.verify("guest","example3") and not D.users.verify("guest","incorrect"))
+run("userdel guest")
+run("service netd stop")
+assert(run("service netd status"):find("DOWN"))
+run("service netd disable")
+assert(not D.services.enabled.netd)
+run("service netd enable; service netd start")
+assert(D.services.enabled.netd)
+local ack=0
+rednet={send=function() ack=ack+1 return true end}
+D.peer.side="left"
+local msg={kind="file",data="blob\0",n=12}
+D.peer.accept(8,msg,"dos/1")
+D.peer.accept(8,msg,"dos/1")
+D.peer.accept(8,{kind="file",data=("a"):rep(9000),n=13},"dos/1")
+assert(#D.peer.inbox==1 and ack==1)
+run("netctl receive transfer","8> transfer\n")
+assert(D.fs.read(p,"transfer")=="blob\0")
+D.peer.close()
+H.report("PASS groups, user creation/removal, service control and Rednet bounds/replay")
+run("apt update")
+local before=D.read("/var/lib/apt/status")
+D.save("/var/lib/apt/rollback",{["/var/lib/apt/status"]={exists=true,data=before},["/usr/bin/aborted"]={exists=false}})
+D.write("/var/lib/apt/status","bad")
+D.write("/usr/bin/aborted","partial")
+D.packages.recover()
+assert(not D.read("/usr/bin/aborted") and D.read("/var/lib/apt/status")==before)
+run("apt install --optional hello")
+assert(D.packages.list().today)
+local pkg=D.packages.index().greetings
+pkg.Version="1.0.1"
+local idx=D.packages.index()
+idx.greetings=pkg
+D.save("/var/cache/apt/index",{channel="stable",packages=idx})
+run("apt upgrade")
+assert(D.packages.list().greetings.Version=="1.0.1")
+D.write("/etc/apt/channel","testing")
+run("apt update",nil,1)
+assert(next(D.packages.index())==nil)
+D.write("/etc/apt/channel","stable")
+H.report("PASS interrupted package recovery, upgrade and channel isolation")
 disk["dos/other.data"]="foreign"
 disk["dos/etc/rc.d/enabled"]="bad"
 H.input={"y"}

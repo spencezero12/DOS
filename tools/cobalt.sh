@@ -7,9 +7,7 @@ fetch_file() {
     curl --fail --silent --show-error --proto '=https' --retry 2 --max-time 45 "$1" -o "$2"
 }
 fetch_file "$url" dist/test-cobalt.jar
-fetch_file "$url.sha256" dist/test-cobalt.sha256
-sha256sum dist/test-cobalt.jar
-printf '%s  dist/test-cobalt.jar\n' "$(cut -c1-64 dist/test-cobalt.sha256)" | sha256sum --check -
+printf '%s  dist/test-cobalt.jar\n' "774034d31b10192ca5fafdb551a525c57c6553b9c5b53b17e774fd8ff2f4b300" | sha256sum --check -
 fetch_file "$rom/apis/textutils.lua" dist/test-textutils.lua
 fetch_file "$rom/modules/main/cc/expect.lua" dist/test-expect.lua
 fetch_file "$rom/modules/main/cc/strings.lua" dist/test-strings.lua
