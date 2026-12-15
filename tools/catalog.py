@@ -10,7 +10,7 @@ catalog = json.loads(path.read_text())
 catalog["Packages"] = [p for p in catalog["Packages"] if p["Package"] not in spec]
 extras = set()
 for name, (module, desc, deps) in spec.items():
-    pkg = dict(Package=name, Version="0.1.0", Architecture="cc", Description=desc,
+    pkg = dict(Package=name, Version="0.2.0", Architecture="cc", Description=desc,
                Maintainer="DOS project", License="GPL-3.0", Depends=deps,
                Recommends=[], Conflicts=[], Files={})
     if module:

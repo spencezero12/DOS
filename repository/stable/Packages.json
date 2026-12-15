@@ -56,7 +56,7 @@
     },
     {
       "Package": "dpx",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Packed RGB surfaces and differential sextant output",
       "Maintainer": "DOS project",
@@ -72,7 +72,7 @@
     },
     {
       "Package": "dgtk",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Window widgets, forms and layouts",
       "Maintainer": "DOS project",
@@ -90,7 +90,7 @@
     },
     {
       "Package": "dwm",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Cooperative window compositor",
       "Maintainer": "DOS project",
@@ -102,13 +102,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/windows.lua",
-      "CodeHash": "77d175ebd77cc8ab03126a0373f901a19f853c426d5e46ed6f72ad024b87fd78",
-      "Installed-Size": 12939,
-      "SHA256": "e96dbf805322813ab778c6739bfca942a8bbc6bb0c89dce5faa9b21ca2dce06a"
+      "CodeHash": "697329bc13b369f0206f3fbc56ba34f2ceaf0719c271710273598e42b86e734e",
+      "Installed-Size": 13084,
+      "SHA256": "443a977b8a2bc2e719b6f3490fbee6e1bb9f875bf6ca76af0452b5ac967e11db"
     },
     {
       "Package": "dde-themes",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Desktop palettes",
       "Maintainer": "DOS project",
@@ -126,7 +126,7 @@
     },
     {
       "Package": "dde-wallpapers",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Background renderer and image cache",
       "Maintainer": "DOS project",
@@ -144,7 +144,7 @@
     },
     {
       "Package": "dde-core",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Desktop launcher, taskbar and input routing",
       "Maintainer": "DOS project",
@@ -158,13 +158,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/shell.lua",
-      "CodeHash": "0bd5b3289e6a029e2e2f410ef7015fc773ad1d85476ca4c9be566deed67ff87b",
-      "Installed-Size": 18255,
-      "SHA256": "4dfcb17dafbf550a7acde7aeb863283382e8a1d80556d6917e865ce7a6960d9d"
+      "CodeHash": "6dc3f822bedb7061ad10e77bf9fe861d7e71c39fce1429fea52299ac48dd4ef8",
+      "Installed-Size": 18340,
+      "SHA256": "c4543e32b1298c2cafc9b92dc075581d13d042afd792626478a2d4578e93dca0"
     },
     {
       "Package": "dde",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Desktop with files, terminal, editor and settings",
       "Maintainer": "DOS project",
@@ -185,7 +185,7 @@
     },
     {
       "Package": "das",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Background PCM, WAV and DFPWM mixer",
       "Maintainer": "DOS project",
@@ -201,7 +201,7 @@
     },
     {
       "Package": "dos-terminal",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Tabbed DSH console",
       "Maintainer": "DOS project",
@@ -219,7 +219,7 @@
     },
     {
       "Package": "dos-files",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "File manager and trash",
       "Maintainer": "DOS project",
@@ -237,7 +237,7 @@
     },
     {
       "Package": "dos-editor",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Tabbed source editor",
       "Maintainer": "DOS project",
@@ -255,7 +255,7 @@
     },
     {
       "Package": "dos-image-viewer",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Image viewer and wallpaper picker",
       "Maintainer": "DOS project",
@@ -273,7 +273,7 @@
     },
     {
       "Package": "dos-settings",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Preferences and accounts",
       "Maintainer": "DOS project",
@@ -291,7 +291,7 @@
     },
     {
       "Package": "dos-task-manager",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Task and hardware monitors",
       "Maintainer": "DOS project",
@@ -309,7 +309,7 @@
     },
     {
       "Package": "dos-software-center",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "APT and DPKG management",
       "Maintainer": "DOS project",
@@ -327,7 +327,7 @@
     },
     {
       "Package": "dos-browser",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Tabbed static browser",
       "Maintainer": "DOS project",
@@ -340,13 +340,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/browser.lua",
-      "CodeHash": "38784b1e3abddbd66588b24203bf00a9802830cc23e5da1f0013440928678ae8",
-      "Installed-Size": 12899,
-      "SHA256": "b7e6f73cd19365ff67ab38848f1cc2b7857188bc05823799e3862805894fa90c"
+      "CodeHash": "ba7fca75f8f1d63b2f0f1e34db0b9dcedb4a7e784f116b2fe264456d55d558fb",
+      "Installed-Size": 13161,
+      "SHA256": "1c34664685ba00af1f54b23a7cfae70016d9a817b3f2d4c8b46fe7327481d70f"
     },
     {
       "Package": "dos-discord",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Discord bot channel client",
       "Maintainer": "DOS project",
@@ -359,13 +359,13 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/applications/discord.lua",
-      "CodeHash": "dfd561ea8eed58eb20b2a23a49892584978f4d0282a6c8db0eb6e3599335c886",
-      "Installed-Size": 14085,
-      "SHA256": "453dd2b65e025b3e1ea09704e6485af67e3a5c7afc958fb90669b668ef0b27ce"
+      "CodeHash": "07df2707be24ff81908d57f194ac3fd5927b0daaa7925d7625c7a9054300b416",
+      "Installed-Size": 15075,
+      "SHA256": "fa08cb62c5a3a50cdec6e1c52cd4e3a7e985b9572c3f56cc126950760a474d4a"
     },
     {
       "Package": "dos-media-player",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "Audio library, spectrum and volume",
       "Maintainer": "DOS project",
@@ -384,7 +384,7 @@
     },
     {
       "Package": "dos-desktop-full",
-      "Version": "0.1.0",
+      "Version": "0.2.0",
       "Architecture": "cc",
       "Description": "All desktop components",
       "Maintainer": "DOS project",

@@ -95,6 +95,7 @@ return function(w,arg)
             assert(#data<=262144,"Text page exceeds 256 KiB")
             assert(not data:find("%z"),"Binary file. Save it instead.")
             assert(kind=="" or kind:match("^text/") or kind:find("html") or kind:find("json") or kind:find("xml"),"Unsupported file. Use Save.")
+            if #data>16384 then D.pause() if token.cancel then return end end
             local text,links,styles
             if kind:find("html") or data:find("<[Hh][Tt][Mm][Ll]") or base:match("%.html?$") then
                 text,links,styles=document(data,base,kind)
@@ -122,6 +123,7 @@ return function(w,arg)
     local function go() w:ask("Address",t.failed or t.url,function(url) loadPage(url) end) end
     local function history(step)
         local n=t.at+step
+        if t.error and step==-1 then t.failed,t.error,t.lines=nil,nil,nil return end
         if t.history[n] then loadPage(t.history[n],n) end
     end
     local function follow(i)
@@ -186,7 +188,7 @@ return function(w,arg)
                 if #marks>30 then table.remove(marks,1) end
                 D.fs.write(p,marksPath,table.concat(marks,"\n"))
             elseif i==7 then w:menu("Bookmarks",marks,function(j) loadPage(marks[j]) end)
-            elseif i==8 then loadPage(t.url,"reload")
+            elseif i==8 then loadPage(t.failed or t.url,"reload")
             elseif i==9 then t.zoom=t.zoom%3+1
             elseif i==10 then w:menu("History",t.history,function(j) loadPage(t.history[j],j) end)
             elseif i==11 then m.clip.text=t.url
@@ -201,13 +203,14 @@ return function(w,arg)
         end
         ui:tabs(1,labels,selectedTab,function(i) t=tabs[i] end)
         ui:bar(2,{{"<",function() history(-1) end},{">",function() history(1) end},{"Go",go},{"Menu",menu},
-            {"Links",function() links() end},{"Save",function() links(true) end},{"Reload",function() loadPage(t.url,"reload") end}})
+            {"Links",function() links() end},{"Save",function() links(true) end},{"Reload",function() loadPage(t.failed or t.url,"reload") end}})
         local address=t.failed or t.url
         local state=active and (active.cancel and "Stopping... " or active.kind.." [Esc] ") or ""
         if #address+#state>ui.w then address=address:sub(1,ui.w-#state-8).."..."..address:sub(-5) end
         ui:button(1,3,(state..address..(" "):rep(ui.w)):sub(1,ui.w),go)
         local width=max(12,ui.w-1-(t.zoom-1)*4)
         local lines=layout(t,width)
+        if t.mark and (t.mark>#lines or t.last>#lines) then t.mark=nil end
         t.scroll=max(0,min(t.scroll,#lines-ui.h+3))
         for j=1,ui.h-3 do
             local i=t.scroll+j

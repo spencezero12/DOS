@@ -93,6 +93,12 @@ D.cmd("image","PATH_OR_URL [MONITOR] [fast|quality]","View PNG, BMP, PPM or NFP.
     assert(not mode or mode=="fast" or mode=="quality","Use fast or quality")
     view(data,side,mode)
 end,1,3,true)
+function N.webhook(url,msg)
+    assert(#url<=512 and url:match("^https://discord%.com/api/webhooks/%d+/[%w_%-%.]+$"),"Expected Discord webhook")
+    assert(#msg>0 and #msg<=1900,"Message must be 1-1900 bytes")
+    local payload='{"allowed_mentions":{"parse":[]},"content":'..textutils.serializeJSON(msg)..'}'
+    N.request(url.."?wait=true",65536,{["Content-Type"]="application/json"},payload)
+end
 D.cmd("discord","read CHANNEL_ID | send","Read with a bot or send via webhook. Credentials are prompted and never saved.",function(_,a)
     local h={["Content-Type"]="application/json"}
     if a[1]=="read" then
@@ -116,8 +122,7 @@ D.cmd("discord","read CHANNEL_ID | send","Read with a bot or send via webhook. C
         assert(#msg>0 and #msg<=1900,"Message must be 1-1900 bytes")
         write("Send to Discord? [y/N] ")
         if read():lower()~="y" then return "Cancelled\n" end
-        local payload='{"allowed_mentions":{"parse":[]},"content":'..textutils.serializeJSON(msg)..'}'
-        N.request(url.."?wait=true",65536,h,payload)
+        N.webhook(url,msg)
         return "Sent\n"
     else error("Use discord read CHANNEL_ID or discord send") end
 end,1,2,true)

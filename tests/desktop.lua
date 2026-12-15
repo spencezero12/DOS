@@ -59,6 +59,20 @@ assert(terminal.x==10 and terminal.y==6 and not m.drag and m.slide.x==10)
 local saved=textutils.serialize(m.output.front)
 m.inputAt=os.epoch("utc") m:wake() flush()
 assert(textutils.serialize(m.output.front)==saved,"Incremental frame differs")
+-- Force a late frame, then let the scheduler recover without spinning.
+local clock=os.epoch
+local now=clock()
+local submit=m.output.present
+local cap=m.conf.fps
+os.epoch=function() return now end
+m.output.present=function(...) now=now+120 return submit(...) end
+local function redraw() m.inputAt=now m:wake() flush() end
+redraw()
+assert(m.dfr.hz<cap)
+m.output.present=submit
+for i=1,16 do now=now+50 redraw() end
+assert(m.dfr.hz==cap)
+os.epoch=clock
 key("f9") assert(terminal.restore) key("f9") assert(not terminal.restore)
 key("f8") assert(terminal.hidden) m:focus(terminal)
 key("f3") local files=healthy(m:active()) assert(files.name=="files")
@@ -122,6 +136,8 @@ assert(disk["dos/home/sam/progress"]=="playback\n")
 dispatch("speaker_audio_empty","left")
 assert(not D.audio.playing)
 m:close(media,true)
+paste(terminal,"image sky.ppm")
+assert(contents(terminal):find("F12",1,true) and not contents(terminal):find("Foreground required",1,true))
 paste(terminal,"dpx")
 assert(contents(terminal):find("102x57",1,true),contents(terminal))
 if romText then
@@ -148,7 +164,14 @@ local api={
 local secret="fixture.only"
 local rate=false
 local pending=false
+local webhooks=0
+local hook="https://discord.com/api/webhooks/123/"..secret
 local function request(o)
+    if o.url==hook.."?wait=true" then
+        assert(o.body:find('"parse":[]',1,true) and not o.headers.Authorization and not o.redirect)
+        webhooks=webhooks+1
+        return H.response('{"id":"42"}')
+    end
     if o.url==cdn then
         if pending then os.pullEvent("reply_ready") end
         assert(not o.headers.Authorization)
@@ -218,6 +241,16 @@ assert(cdnFetches==originalCount+1 and disk["dos/home/sam/original.ppm"]==disk["
 m:close(photo,true) m:close(browser,true)
 local discord=open("discord")
 local function menu(i) send(discord,"key",keys.tab) choose(discord,i) end
+for i=1,2 do
+    menu(10)
+    assert(discord.modal.field.secret)
+    paste(discord,hook)
+    paste(discord,"@everyone example")
+    assert(webhooks==0)
+    choose(discord,i)
+    assert(webhooks==i-1)
+end
+assert(posts==0 and not contents(discord):find(secret,1,true))
 menu(1)
 assert(discord.modal.field.secret)
 send(discord,"paste",secret)

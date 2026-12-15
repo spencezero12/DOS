@@ -362,6 +362,7 @@ local function loop(m)
             if menu or m.menu or (e=="key" and (k==keys.f8 or (m.mods.ctrl and m.mods.alt)))
                 or ((e=="mouse_click" or e=="monitor_touch") and y==m.h) then m.dirty,m.slide=true,nil end
         end
+        if not m.dirty and (e=="mouse_up" or e=="mouse_drag") then m.inputAt=nil end
         if m.dirty and m.alive then
             local wait=1/m.dfr.hz-(os.epoch("utc")-last)/1000
             if urgent or wait<=0 then

@@ -154,7 +154,7 @@ function W:event(e,k,x,y,twice,mods)
     elseif e=="close" then
         if self.app.beforeClose then self.app.beforeClose() else self:close() end
     elseif e=="pulse" then
-        if self.app.tick then self.app.tick() end
+        if self.app.tick then return self.app.tick() end
     elseif e~="refresh" and not T.handle(self,e,k,x,y,twice,mods or {}) and self.app.event then
         self.app.event(e,k,x,y,twice,mods or {})
     end
@@ -183,7 +183,7 @@ function M:open(name,arg,place)
                 local event=table.pack(os.pullEvent("ui"))
                 local success,msg=pcall(w.event,w,table.unpack(event,2,event.n))
                 if not success then w.modal=nil self:notify(msg) end
-                if not w.closed then
+                if not w.closed and msg~=false then
                     if w.hidden or w.space~=self.space then w.deferred=true
                     elseif not (event[2]=="pulse" and w.name=="editor") then w:draw() end
                 end
@@ -205,6 +205,7 @@ function M:resetPointer()
 end
 local function move(m,d,x,y)
     local w=d.w
+    if w.restore or w.hidden or w~=m:active() then m.drag=nil return end
     if d.kind=="move" then
         local left=bound(x-d.dx,1,m.w-w.w+1)
         local top=bound(y-d.dy,2,m.h-w.h-1)
@@ -228,6 +229,7 @@ function M:pointer(e,button,x,y,twice)
         if button~=d.button then return true end
         move(self,d,x,y)
         if e=="mouse_up" then
+            if not self.drag then return true end
             self.drag=nil
             if d.kind=="move" and (x==1 or x==self.w) and self.w>=40 then
                 local split=floor(self.w/2)

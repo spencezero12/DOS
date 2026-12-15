@@ -76,9 +76,14 @@ m:close(viewer,true) flush() advance(100)
 http={get=function() os.pullEvent("fixture") return H.response("OK") end}
 local browser=open("browser","https://web.test/")
 assert(browser.busy)
+local first=cells
 t=cpu()
 key("f2")
 assert(m:active().name=="terminal" and browser.busy)
-H.report(("Terminal while HTTP pending %.2f ms, disk %d"):format(cpu()-t,H.used()))
+local opened=cpu()-t
+local waited=0
+while cells==first and waited<500 do advance(50) waited=waited+50 end
+assert(cells>first)
+H.report(("Terminal while HTTP pending %.2f ms to handle, %d ms simulated until blit, disk %d"):format(opened,waited,H.used()))
 dispatch("fixture")
 key("f12")
