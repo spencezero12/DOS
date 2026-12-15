@@ -1,6 +1,12 @@
 # Administration
 
-Use a separate test world, back up the computer folder while the game is stopped, and check free bytes with df before upgrades. A development installation uses approximately 164 kB on the test disk. Repair requires a second copy plus staging space. Keep capacity for the installer, logs and rollback. CraftOS remains the authoritative host.
+Use a separate test world, back up the computer folder while the game is stopped, and check free bytes with df before upgrades. The full desktop used approximately 338–342 kB on simulated disks, excluding the installer file. Repair requires a second copy plus staging space. Keep capacity for the installer, logs and rollback. CraftOS remains the authoritative host.
+
+## Updating from DOS
+
+After backing up, leave the desktop with F12. Run `dos-update check` to inspect version and revision, then `sudo dos-update` to stage the current develop build. A first prompt authorizes downloading and leaving the session. The second confirms the staged setup. An update preserves home directories, accounts, settings and installed package records, refreshes installed official modules and discards stale index data. Run `sudo apt update` and `sudo apt upgrade` after reboot. Old backups accumulate. Store a verified copy outside the computer before freeing space.
+
+The check parses two constants from the HTTPS develop bootstrap as data. That branch controls the source revision and expected digest. The staged setup code runs after the resulting ordered payload passes verification. This is repository trust without a separate signing key. Pinned bootstraps remain available for reproducible upgrades. A dev.1 system must first use `sudo craftos` and the new [bootstrap](../README.md) with `update` once.
 
 ## Boot and recovery
 

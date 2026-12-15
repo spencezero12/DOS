@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-dev.2 • unreleased
+
+- Added a verified in-session update command and preserved the previous installer migration path.
+- Added optional DPX, DWM, DGTK, DDE, DAS and desktop applications through 19 packages. Offline modules now share verified storage.
+- Introduced native graphical bot messaging with consent, static browsing and original image downloads with zoom and pan.
+- Added SDK examples and development tests for UI, audio, packages, migration, failure handling and display recovery.
+- Expanded the Spanish setup guide, resource measurements and in-game acceptance checklist. Real Fabric and Discord validation remains open.
+
 ## 1.0.0-dev.1 • unreleased
 
 - Boot, VFS, logical accounts, cooperative scheduling, DSH, services and terminal applications.

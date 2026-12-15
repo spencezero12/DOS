@@ -77,7 +77,7 @@ python3 -m venv .venv
 .venv/bin/python tools/convert.py source.jpg ready.png --cols 51 --lines 19
 ~~~
 
-## Discord
+## Discord in DSH
 
 Only use an isolated test computer whose server operator you trust. See [the API](https://docs.discord.com/developers/resources/message) and [webhook documentation](https://docs.discord.com/developers/resources/webhook). No personal account tokens.
 
@@ -86,4 +86,4 @@ Only use an isolated test computer whose server operator you trust. See [the API
 3. For a test post, use discord send. Enter an incoming channel webhook URL at the masked prompt. Type the message. Answer y only if it should be delivered. Mentions are disabled. Any other answer cancels.
 4. Revoke the test credentials after testing. On HTTP 429 wait before retrying. After a lost response check the channel before retrying to avoid duplicates.
 
-Never put credentials in a command, package, saved file, bug report or screenshot. The client is manual and stateless. No streaming feed, DMs, voice or user account automation.
+Never put credentials in a command, package, saved file, bug report or screenshot. The console client is manual and stateless. For the periodic graphical client see [the desktop guide](desktop.md). No streaming feed, DMs, voice or user account automation.
