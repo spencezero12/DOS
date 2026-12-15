@@ -25,7 +25,7 @@ DFR reacciona al coste de composición y presentación. Prioriza la entrada inic
 
 ## Comparación reproducible
 
-Medianas de tres ejecuciones alternadas con texlua, dispositivos simulados y una terminal de 51 × 19. Cada versión usa sus preferencias iniciales. Los tiempos son de CPU del intérprete local, salvo los intervalos identificados como simulados. Se mueve la misma terminal de 27 × 9 durante 400 entradas separadas por 100 ms simulados. El ensayo no mide saturación a 60 Hz.
+Medianas de tres ejecuciones alternadas con texlua, dispositivos simulados y una terminal de 51 × 19. Cada versión usa sus preferencias iniciales. Los tiempos corresponden al PR 6. El espacio se volvió a medir después de corregir el caso de APT sin cambios pendientes. Los tiempos son de CPU del intérprete local, salvo los intervalos identificados como simulados. Se mueve la misma terminal de 27 × 9 durante 400 entradas separadas por 100 ms simulados. El ensayo no mide saturación a 60 Hz.
 
 | Indicador | dev.2 | dev.3 |
 |---|---:|---:|
@@ -42,7 +42,7 @@ Medianas de tres ejecuciones alternadas con texlua, dispositivos simulados y una
 | Abrir PNG de prueba | 32.95 ms | 20.96 ms |
 | CPU para atender F2 con HTTP pendiente | 0.13 ms | 0.51 ms |
 | Espera simulada hasta escribir tras F2, pasos de 50 ms | 100 ms | Mismo evento |
-| Disco al final del escenario antes de cerrar | 346 315 B | 368 997 B |
+| Disco al final del escenario antes de cerrar | 346 315 B | 369 135 B |
 
 La composición de DWM bajó 87.5 % y el coste del arrastre completo bajó 71.6 %. La medición de composición aísla el método del gestor de ventanas y su ruta rápida. La cifra completa incluye el despacho, los temporizadores y la entrega al terminal. Ambas versiones presentaron 10 veces por segundo al recibir 10 entradas por segundo. El nuevo manejo de F2 incluye trabajo de dibujo inmediato. Crecieron el coste de abrir la primera ventana, las celdas enviadas y el espacio ocupado. En reposo se evitaron diez intentos de presentar, aunque el comparador anterior ya evitaba escrituras idénticas.
 
@@ -59,4 +59,4 @@ texlua tests/performance.lua
 texlua tests/upgrade.lua ../dos-offline-dev2.lua
 ~~~
 
-La simulación de actualización conservó cuenta y contraseña, archivo personal, preferencias, escritorio y `hello`. El disco de 1 000 000 bytes pasó de 617 958 a 981 558 bytes con el instalador antiguo y el respaldo presentes. Quedaron **18 442 bytes**. El uso real depende de los archivos existentes. Comprueba `df` y guarda una copia externa antes de actualizar. La [guía de instalación](es.md) explica cómo volver a iniciar DOS. Consulta los [estudios técnicos](extensions.md) y las [pruebas pendientes en Minecraft](validation.md).
+La simulación de actualización conservó cuenta y contraseña, archivo personal, preferencias, escritorio y `hello`. El disco de 1 000 000 bytes pasó de 617 958 a 981 696 bytes con el instalador antiguo y el respaldo presentes. Quedaron **18 304 bytes**. El uso real depende de los archivos existentes. Comprueba `df` y guarda una copia externa antes de actualizar. La [guía de instalación](es.md) explica cómo volver a iniciar DOS. Consulta los [estudios técnicos](extensions.md) y las [pruebas pendientes en Minecraft](validation.md).

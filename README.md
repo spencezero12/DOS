@@ -15,7 +15,7 @@ On dev.1 back up the computer folder, run `sudo craftos` and download the follow
 
 ~~~sh
 cd /
-wget https://raw.githubusercontent.com/spencezero12/DOS/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua dos-next.lua
+wget https://raw.githubusercontent.com/spencezero12/DOS/b4450933a93c0f5a19c522b6a6ae85cd1790a12e/install.lua dos-next.lua
 dos-next update
 ~~~
 
@@ -26,7 +26,7 @@ Check the version and confirm the backup. On dev.2 and later, exit DDE with F12,
 In the root directory of a fresh CraftOS computer with HTTP enabled, download the reviewed development bootstrap. The URL below selects an immutable commit. The installer checks the payload before starting setup. Its own trust anchor is the downloaded file.
 
 ~~~sh
-wget https://raw.githubusercontent.com/spencezero12/DOS/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua dos-install.lua
+wget https://raw.githubusercontent.com/spencezero12/DOS/b4450933a93c0f5a19c522b6a6ae85cd1790a12e/install.lua dos-install.lua
 dos-install
 ~~~
 
