@@ -1,6 +1,15 @@
 # DOS development log
 
-## Current checkpoint · 1.0.0-dev.2
+## Current checkpoint · 1.0.0-dev.3
+
+The [payload](https://github.com/spencezero12/DOS/tree/5dad451480a00f210d65f80ab021c65e9e393c34) and [bootstrap](https://github.com/spencezero12/DOS/blob/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua) are pinned separately. The dev.2 recovery point on develop is ed42cd4dcabd94086f893438a1517e033ad74a28. Keep main and stable publication gated on owner approval and in-game validation.
+
+- G1. Local migration from archived dev.2 through `dos-update check`, `sudo dos-update` and APT passed on simulated storage. Both dev.1 installer paths and cancellation also passed. Base files cost 158,886 bytes with minimum charges. The standalone installer uses 296,212 bytes.
+- G2–G5. [Benchmarks, method and limitations](docs/performance.md) cover 51×19 input, desktop layers, adaptive rendering, PNGs, disk and pending HTTP. New tests compare incremental and full frames, force load and recovery, verify all binary sextants and restore image palettes on interruption.
+- G6–G11. Browser and webhook requests used fixtures only. Static markup and a limited style subset are supported. Live Discord, real input and display timing are unverified. [DOS Connect and DPX Extended](docs/extensions.md) are studies only.
+- G12. Repeat the [acceptance protocol](docs/validation.md) with the actual computer and a world backup. Do not infer client FPS from software timings.
+
+## Previous checkpoint · 1.0.0-dev.2
 
 [PR 5](https://github.com/spencezero12/DOS/pull/5) targets develop with an optional graphical stack, downloadable modules and a system updater. The [source revision](https://github.com/spencezero12/DOS/tree/8774c5a74113cb0d4ddfb7ccc9d64dab2aedaf38) and [verified installer](https://github.com/spencezero12/DOS/blob/45117bf6f5dac3eadd47dade3e547dc266ee6afb/install.lua) are separate. The installer, source manifest, 37 base files and 17 module files all matched the checked-out bytes on GitHub. Neither a stable release nor a main merge is authorized.
 

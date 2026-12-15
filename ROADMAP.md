@@ -37,6 +37,10 @@ Continue the 1.0.0 stabilization track. Do not promote on simulated results alon
 | G11 | Repeat builds and check tight quotas, interrupted transfers and rollback. |
 | G12 | Run the real Fabric and peripherals matrix, record limitations and request separate release approval. |
 
+### dev.3 decision
+
+Prioritize [in-world pointer, display and migration tests](docs/performance.md) before another graphics iteration. Review [the optional host and renderer studies](docs/extensions.md) separately. G12 remains open.
+
 ### dev.2 decision
 
 [PR 5](https://github.com/spencezero12/DOS/pull/5) implements work across G1–G11. Read the [evidence and gaps](DEVELOPMENT.md) per gate. G12 remains open pending [in-game acceptance](docs/validation.md), including real Speaker, Advanced Monitor and privately authorized Discord testing. Prioritize migration, input and recovery before additional features. Reassess the first stable version after this evidence is recorded. The separate Fabric renderer is a design study only.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-dev.3 • unreleased
+
+- Added anchored dragging, DFR, reusable window layers, a calibration view and live performance profiles.
+- Improved DPX color fitting, Photos and image navigation, Browser 2 and confirmed webhook posting.
+- Added comparable workloads and a migration test from dev.2. See [measurements and limitations](docs/performance.md).
+
 ## 1.0.0-dev.2 • unreleased
 
 - Added a verified in-session update command and preserved the previous installer migration path.

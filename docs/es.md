@@ -1,6 +1,6 @@
-# DOS en español · 1.0.0-dev.2
+# DOS en español · 1.0.0-dev.3
 
-Esta compilación de desarrollo instala DOS en una computadora dentro de Minecraft. El escritorio DDE es opcional. Si ya tienes **dev.1**, entra directamente al paso 1. Si la computadora está vacía, ve al paso 2. En ambos casos continúa con el paso 3.
+Esta compilación de desarrollo instala DOS en una computadora dentro de Minecraft. El escritorio DDE es opcional. Si usas **dev.2**, ve al paso 4 y después elige **Settings → Profile → Performance**. Si ya tienes **dev.1**, entra directamente al paso 1. Si la computadora está vacía, ve al paso 2. En ambos casos continúa con el paso 3.
 
 ## Preparación y respaldo
 
@@ -22,11 +22,11 @@ Cuando aparezca el indicador de **CraftOS**, ejecuta estas líneas. Usa un nombr
 
 ~~~sh
 cd /
-wget https://raw.githubusercontent.com/spencezero12/DOS/45117bf6f5dac3eadd47dade3e547dc266ee6afb/install.lua dos-next.lua
+wget https://raw.githubusercontent.com/spencezero12/DOS/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua dos-next.lua
 dos-next update
 ~~~
 
-Comprueba que aparece `DOS 1.0.0-dev.2` y confirma con `y`. Este instalador prepara una copia, verifica los archivos y sustituye el sistema. Conserva cuentas, contraseñas, directorios personales, configuración y la base de paquetes. El sistema previo queda en `/dos-backup-<marca de tiempo>` de CraftOS. No desinstales la versión anterior. El instalador que ya tenías de dev.1 vuelve a instalar aquella versión.
+Comprueba que aparece `DOS 1.0.0-dev.3` y confirma con `y`. Este instalador prepara una copia, verifica los archivos y sustituye el sistema. Conserva cuentas, contraseñas, directorios personales, configuración y la base de paquetes. El sistema previo queda en `/dos-backup-<marca de tiempo>` de CraftOS. No desinstales la versión anterior. El instalador que ya tenías de dev.1 vuelve a instalar aquella versión.
 
 Tras el reinicio inicia sesión con tu usuario habitual y ve al paso 3. A partir de dev.2 puedes usar el actualizador del paso 4.
 
@@ -36,7 +36,7 @@ En la raíz de CraftOS usa el mismo instalador, esta vez sin el argumento `updat
 
 ~~~sh
 cd /
-wget https://raw.githubusercontent.com/spencezero12/DOS/45117bf6f5dac3eadd47dade3e547dc266ee6afb/install.lua dos-next.lua
+wget https://raw.githubusercontent.com/spencezero12/DOS/9a5f48c64a047e1da6fa8c7af0a9e8a0d78a9a95/install.lua dos-next.lua
 dos-next
 ~~~
 
@@ -83,18 +83,23 @@ El actualizador consulta la rama **develop** del repositorio oficial. Indica ver
 ~~~sh
 sudo apt update
 sudo apt upgrade
+startx
 ~~~
 
-También puedes consultar la versión en **Settings → System updates**. `apt upgrade` actúa sobre los paquetes. `dos-update` actualiza el sistema base y los módulos nativos ya instalados. La fuente de confianza es la rama de desarrollo, que puede recibir cambios sin certificación dentro del juego. Para repetir exactamente dev.2 usa la revisión fija del paso 1.
+Si se abre DDE automáticamente después de reiniciar, vuelve a DSH con F12 para ejecutar estos comandos. Si el escritorio no estaba instalado, sigue el paso 3 antes de ejecutar `startx`. Comprueba `df` antes de actualizar. Con el instalador anterior, escritorio y respaldo, la prueba de 1 MB dejó solo 18 442 bytes libres.
+
+También puedes consultar la versión en **Settings → System updates**. `apt upgrade` actúa sobre los paquetes. `dos-update` actualiza el sistema base y los módulos nativos ya instalados. La fuente de confianza es la rama de desarrollo, que puede recibir cambios sin certificación dentro del juego. Para repetir exactamente dev.3 usa la revisión fija del paso 1.
 
 ## 5. Instalación sin Internet
 
-1. Descomprime la distribución en tu PC. Copia **solo** `dos-offline.lua` a la raíz de la computadora. Si recibiste el archivo independiente, su nombre es `dos-offline-dev2.lua`. Puedes transferir el archivo a CraftOS o copiarlo con el mundo detenido en `<mundo>/computercraft/computer/<ID>/`. Comprueba el ID con `id` en CraftOS antes de cerrar el mundo. Evita sobrescribir otros archivos.
-2. En una instalación previa ejecuta `sudo craftos`. En CraftOS usa `dos-offline update` para actualizar o `dos-offline` en una computadora vacía. Para el archivo independiente usa `dos-offline-dev2 update` o `dos-offline-dev2` respectivamente.
+1. Descomprime la distribución en tu PC. Copia **solo** `dos-offline.lua` a la raíz de la computadora. Si recibiste el archivo independiente, su nombre es `dos-offline-dev3.lua`. Puedes transferir el archivo a CraftOS o copiarlo con el mundo detenido en `<mundo>/computercraft/computer/<ID>/`. Comprueba el ID con `id` en CraftOS antes de cerrar el mundo. Evita sobrescribir otros archivos.
+2. En una instalación previa ejecuta `sudo craftos`. En CraftOS usa `dos-offline update` para actualizar o `dos-offline` en una computadora vacía. Para el archivo independiente usa `dos-offline-dev3 update` o `dos-offline-dev3` respectivamente.
 3. Sigue el paso 3. El instalador guarda los módulos una sola vez en el disco para que APT funcione sin red. Elimina o mueve archivos antiguos solo después de comprobar tu respaldo. Una instalación en línea descarga los módulos cuando los pides y requiere acceso al repositorio para añadir otros.
 4. Si usas el código fuente, `python3 tools/build.py` genera el instalador en `dist/dos-offline.lua`. Con Linux puedes comprobar los archivos de la distribución mediante `sha256sum --check SHA256SUMS` desde la carpeta extraída.
 
 ## 6. Pantalla, ventanas y teclado
+
+Para la pantalla integrada usa **F1 → Settings → Profile → Performance**. Los ajustes de dev.2 se conservan como Custom. Prueba `dpx calibrate` en DSH y pulsa Q para salir. Consulta [perfiles y mediciones](performance.md).
 
 | Acción | Control |
 | --- | --- |
@@ -132,14 +137,16 @@ ping https://example.com
 browser https://example.com
 ~~~
 
-`ping` realiza una petición HTTP. El módem de Rednet es independiente. En el escritorio abre **Browser → Go**, escribe la dirección y confirma. **Tab** abre el menú. Usa **Links** para acceder a enlaces o imágenes, **Save** para guardar una página o recurso, y **Menu** para pestañas, historial, marcadores, búsqueda y zoom de texto. Admite páginas estáticas. Aplicaciones que necesitan JavaScript, sesiones de navegador o formularios complejos pueden quedar vacías.
+`ping` realiza una petición HTTP. El módem de Rednet es independiente. En el escritorio abre **Browser → Go**, escribe la dirección y confirma. **Tab** abre el menú. Usa **Links** para acceder a enlaces o imágenes, **Save** para guardar una página o recurso, y **Menu** para pestañas, historial, marcadores, búsqueda y zoom de texto. En Browser 2 pulsa un número de imagen para cargar la miniatura en la página. Pulsa de nuevo para abrir Photos. Re Pág y Av Pág desplazan el texto. Esc descarta la respuesta sin escribir el archivo. Si HTTP ya envió la petición, habrá que esperar a que responda o expire. Admite páginas estáticas. Aplicaciones que necesitan JavaScript, sesiones de navegador o formularios complejos pueden quedar vacías.
 
 Para descargar una imagen desde DSH, sustituye la URL de ejemplo por una dirección directa válida. Conserva las comillas si contiene parámetros y elige un archivo nuevo.
 
 ~~~sh
 wget 'https://tu-servidor.example/fondo.png' fondo.png
-image fondo.png
+image fondo.png quality
 ~~~
+
+Puedes usar `image fondo.png fast`. Alterna con F, amplía con + o la rueda, desplázate con las flechas y sal con Q. En Photos, Q alterna calidad y rapidez.
 
 En DDE usa **Settings → Wallpaper → Download image** o **Photos → Open** para previsualizar, **Fit** para ajustar y **Wall** para aplicar al escritorio actual. En **Photos**, **Save** guarda el original sin cambiar su resolución. Amplía con la rueda o las teclas + y -, desplázate con las flechas y pulsa Home para volver al encuadre inicial. Los tres fondos incluidos son `dusk`, `tide` y `plum`. El cambio automático es opcional. El visor admite PNG no entrelazado compatible, BMP sin compresión de 24 o 32 bits, PPM P6 simple y NFP. Límite de descarga de 512 KiB y hasta 1 048 576 píxeles de origen. Para JPEG, WebP o el primer fotograma de un GIF, convierte el archivo en tu PC con Pillow.
 
@@ -176,14 +183,20 @@ python3 tools/audio.py cancion.mp3 cancion.dfpwm --seconds 30
 
 En Windows usa `py tools/audio.py cancion.mp3 cancion.dfpwm --seconds 30`. El mismo resultado se puede obtener directamente con `ffmpeg -n -i cancion.mp3 -vn -t 30 -ac 1 -ar 48000 -c:a dfpwm -f dfpwm cancion.dfpwm`.
 
-## 9. Discord mediante un bot autorizado
+## 9. Discord
+
+### Publicar sin configurar un bot
+
+En un canal privado donde tengas permiso, crea un [webhook de entrada](https://docs.discord.com/developers/resources/webhook) desde Integraciones y copia su URL. Usa **Discord → Webhook** o `discord send` en DSH. Introduce la URL en el campo oculto, escribe el mensaje y confirma. Se publica como webhook. La URL permite enviar mensajes al canal. Úsala solo en un mundo de confianza y elimina el webhook al terminar. No hay acceso a la cuenta personal. Lee las [condiciones de DOS Connect](extensions.md).
+
+### Consultar canales con un bot autorizado
 
 Usa un mundo y un servidor de Discord privados de prueba. Cualquier persona con acceso a la computadora del juego podría actuar como ese bot mientras la sesión esté abierta. Los operadores del servidor de Minecraft pueden observar datos. Usa permisos mínimos y revoca el token después de la prueba.
 
 1. Crea una aplicación propia en el [portal de Discord](https://discord.com/developers/applications). Configura su bot y una instalación en servidor con el alcance `bot`. Haz que un administrador autorizado la instale en tu servidor de prueba.
 2. Limita el rol a un canal de texto. Para leer hacen falta **View Channel** y **Read Message History**. Concede **Send Messages** solo si vas a escribir, **Add Reactions** para reacciones nuevas y **Read Message History** para reaccionar. Evita Administrator.
 3. En la sección **Bot** comprueba **Message Content Intent**. Solicita la autorización de Discord cuando corresponda. Sin ella pueden aparecer mensajes sin contenido ni archivos. Consulta la [documentación de mensajes](https://docs.discord.com/developers/resources/message).
-4. En DDE abre **Discord → Menu → Connect**. Introduce únicamente el token temporal de ese bot en el campo oculto, sin el prefijo `Bot`. Nunca uses la contraseña de Discord, un token personal ni la línea de comandos para un secreto. El programa no guarda el token en la configuración.
+4. En DDE abre **Discord → Menu → Connect bot**. Introduce únicamente el token temporal de ese bot en el campo oculto, sin el prefijo `Bot`. Nunca uses la contraseña de Discord, un token personal ni la línea de comandos para un secreto. El programa no guarda el token en la configuración.
 5. Elige el servidor y luego **#** o **Menu → Channels**. **Old** carga anteriores, **Sync** actualiza y **Find** busca en los mensajes locales. Selecciona un mensaje para responder, reaccionar, abrir un enlace, ver el avatar o descargar un adjunto compatible. Seleccionar una reacción ejecuta esa acción con la identidad del bot.
 6. **Send** o Enter abre la confirmación. Por defecto queda seleccionado **Cancel**. Usa **Confirm** únicamente para una publicación autorizada. Los mensajes se envían como bot. **Menu → Disconnect** cierra la sesión. Revoca el token en el portal.
 
@@ -193,7 +206,7 @@ El cliente consulta la API REST con espera adaptativa. La lectura es periódica.
 
 | Problema | Qué hacer |
 | --- | --- |
-| `startx` o `dos-update` desconocido | Verifica que instalaste dev.2 y estás en DSH. En dev.1 empieza por el paso 1. |
+| `startx` o `dos-update` desconocido | Verifica que instalaste al menos dev.2 y estás en DSH. En dev.1 empieza por el paso 1. |
 | `Unavailable` o faltan paquetes | Comprueba `cat /etc/apt/channel` y `cat /etc/apt/sources.list`. Selecciona `stable` con `stable builtin`. Repite `sudo apt update`. Respeta repositorios externos que hayas configurado. |
 | HTTP deshabilitado o bloqueado | Revisa `netctl status` y la política del servidor. Para los paquetes locales usa el instalador sin conexión. |
 | El escritorio no inicia | Prueba `dde --safe-mode`. Para restablecer preferencias usa `dde --reset-config` y confirma. |
