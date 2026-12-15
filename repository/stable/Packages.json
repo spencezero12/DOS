@@ -1,0 +1,58 @@
+{
+  "Channel": "stable",
+  "Packages": [
+    {
+      "Package": "greetings",
+      "Version": "1.0.0",
+      "Architecture": "cc",
+      "Maintainer": "DOS project",
+      "License": "GPL-3.0",
+      "Description": "Local greetings catalog",
+      "Depends": [],
+      "Recommends": [],
+      "Conflicts": [],
+      "Files": {
+        "/usr/share/greeting": "Hello from DOS\n",
+        "/etc/opt/greetings": "enabled\n"
+      },
+      "Installed-Size": 23,
+      "SHA256": "ae470e80af4742bc69d4d529444398437ee4b410e327a301b7793f42880a8ba1"
+    },
+    {
+      "Package": "hello",
+      "Version": "1.0.0",
+      "Architecture": "cc",
+      "Maintainer": "DOS project",
+      "License": "GPL-3.0",
+      "Description": "Print the local greeting",
+      "Depends": [
+        "greetings"
+      ],
+      "Recommends": [
+        "today"
+      ],
+      "Conflicts": [],
+      "Files": {
+        "/usr/bin/hello": "cat /usr/share/greeting\n"
+      },
+      "Installed-Size": 24,
+      "SHA256": "b35258278dcbfd234e48cfb7497e6013acdd8d92326ef276134af499e56112f4"
+    },
+    {
+      "Package": "today",
+      "Version": "1.0.0",
+      "Architecture": "cc",
+      "Maintainer": "DOS project",
+      "License": "GPL-3.0",
+      "Description": "Date and monthly calendar",
+      "Depends": [],
+      "Recommends": [],
+      "Conflicts": [],
+      "Files": {
+        "/usr/bin/today": "date\ncalendar\n"
+      },
+      "Installed-Size": 14,
+      "SHA256": "2c301705fdd547f21d064a7697fbeeceef00222cfeb433eeabfd9433c8ede2c3"
+    }
+  ]
+}
