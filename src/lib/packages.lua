@@ -255,6 +255,8 @@ function A.apply(op,names,localPkg,optional)
         end
     end
     verifyPlan(records)
+    -- Setup already migrates bundled modules. An empty upgrade needs no journal.
+    if op=="upgrade" and not next(done) then return end
     transact(changes,records)
     D.installed=records
     local report=op.." "..table.concat(names," ")

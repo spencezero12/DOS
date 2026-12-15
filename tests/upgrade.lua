@@ -9,6 +9,8 @@ local function boot(commands)
     H.input=commands
     assert(loadfile("/startup.lua"))()
     assert(#H.input==0,table.concat(H.printed,"\n"))
+    local transcript=table.concat(H.printed,"\n")
+    assert(not transcript:find("dsh: ",1,true),transcript)
     return H.ctx
 end
 local old=boot({"sam","example2","sudo apt update","example2","sudo apt install dos-desktop-full hello","example2",

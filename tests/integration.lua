@@ -110,7 +110,11 @@ run("apt update",nil,1)
 D.users.session(p,D.users.users.root)
 run("apt update","22 packages indexed\n")
 run("apt install hello")
+local budget=H.free
+H.free=H.used()+3000
 run("apt upgrade")
+assert(not D.read("/var/lib/apt/rollback"))
+H.free=budget
 run("hello","Hello from DOS\n")
 run("dpkg -r greetings",nil,1)
 run("echo custom > /etc/opt/greetings; apt reinstall greetings; cat /etc/opt/greetings","custom\n")
@@ -175,6 +179,10 @@ pkg.Version="1.0.1"
 local idx=D.packages.index()
 idx.greetings=pkg
 D.save("/var/cache/apt/index",{channel="stable",packages=idx})
+H.free=H.used()+3000
+run("apt upgrade",nil,1)
+assert(D.packages.list().greetings.Version~="1.0.1" and not D.read("/var/lib/apt/rollback"))
+H.free=budget
 run("apt upgrade")
 assert(D.packages.list().greetings.Version=="1.0.1")
 D.write("/etc/apt/channel","testing")
