@@ -11,4 +11,5 @@ printf '%s  dist/test-cobalt.jar\n' "774034d31b10192ca5fafdb551a525c57c6553b9c5b
 fetch_file "$rom/apis/textutils.lua" dist/test-textutils.lua
 fetch_file "$rom/modules/main/cc/expect.lua" dist/test-expect.lua
 fetch_file "$rom/modules/main/cc/strings.lua" dist/test-strings.lua
-java -Xmx512m -cp dist/test-cobalt.jar tests/CobaltCheck.java crypto core images online integration
+fetch_file "$rom/modules/main/cc/audio/dfpwm.lua" dist/test-dfpwm.lua
+java -Xmx512m -cp dist/test-cobalt.jar tests/CobaltCheck.java crypto core images online integration dpx audio desktop

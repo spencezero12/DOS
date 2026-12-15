@@ -17,7 +17,7 @@ def seal(pkg):
         assert len(data) <= 32768
         size += len(data)
         raw += path.encode() + b"\0" + str(len(data)).encode() + b"\0" + data
-    assert 1 <= len(pkg["Files"]) <= 64 and size <= 65536
+    assert (1 <= len(pkg["Files"]) <= 64 or (pkg.get("Meta") and pkg["Depends"])) and size <= 65536
     return {**pkg, "Installed-Size": size, "SHA256": hashlib.sha256(raw).hexdigest()}
 
 if __name__ == "__main__":

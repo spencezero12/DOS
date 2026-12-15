@@ -17,6 +17,36 @@ local function version(s)
     assert(a and #a<=4 and #b<=4 and #c<=4,"Expected x.y.z version")
     return tonumber(a)*100000000+tonumber(b)*10000+tonumber(c)
 end
+local catalog
+function A.trusted()
+    if not catalog then
+        local source=assert(D.read("/.system/repository/stable/Packages.json"))
+        local data=assert(textutils.unserializeJSON(source,{parse_empty_array=false}))
+        catalog={}
+        for _,v in ipairs(data.Packages) do catalog[v.Package]=v end
+    end
+    return catalog
+end
+local function official(pkg)
+    local v=A.trusted()[pkg.Package]
+    assert(v and v.Source and v.Source==pkg.Source and v.SHA256==pkg.SHA256 and v.CodeHash==pkg.CodeHash
+        and v.Version==pkg.Version and v["Installed-Size"]==pkg["Installed-Size"],"Untrusted native module")
+    return v
+end
+local function expand(pkg)
+    if not pkg.Source or next(pkg.Files) then return pkg end
+    local trusted=official(pkg)
+    local data=D.read("/.system/"..trusted.Source)
+    if not data then
+        local pin=D.read("/.system/revision","")
+        assert(#pin==40 and pin:match("^%x+$"),"No package source. Use the offline installer.")
+        data=D.net.request("https://raw.githubusercontent.com/spencezero12/DOS/"..pin.."/"..trusted.Source,32768)
+    end
+    assert(D.hash(data)==trusted.CodeHash,"Module integrity error")
+    local out=D.copy(pkg)
+    out.Files={["/usr/share/"..pkg.Package..".lua"]=data}
+    return A.check(out)
+end
 function A.check(pkg)
     assert(type(pkg)=="table" and valid(pkg.Package) and pkg.Package~="dos-base","Invalid package")
     version(pkg.Version)
@@ -28,6 +58,10 @@ function A.check(pkg)
             assert(type(i)=="number" and i>=1 and i<=#pkg[k] and valid(v),"Invalid "..k)
         end
     end
+    if pkg.Source then
+        official(pkg)
+        if not next(pkg.Files) then return pkg end
+    end
     local input,n,files={},0,0
     for _,path in ipairs(D.sorted(pkg.Files)) do
         V.packagePath(path)
@@ -36,7 +70,7 @@ function A.check(pkg)
         input[#input+1]=path.."\0"..#data.."\0"..data
         n,files=n+#data,files+1
     end
-    assert(files>=1 and files<=64 and n<=65536 and n==pkg["Installed-Size"],"Wrong package size")
+    assert((files>=1 or (pkg.Meta and #pkg.Depends>0)) and files<=64 and n<=65536 and n==pkg["Installed-Size"],"Wrong package size")
     assert(D.hash(table.concat(input))==pkg.SHA256,"Package checksum mismatch")
     return pkg
 end
@@ -156,6 +190,7 @@ function A.apply(op,names,localPkg,optional)
             for _,dep in ipairs(pkg.Recommends) do if available[dep] then add(dep,false) end end
         end
         visiting[name],done[name]=nil,true
+        pkg=expand(pkg)
         if prev then
             for _,path in ipairs(prev.Files) do
                 if not pkg.Files[path] and not path:match("^/etc/") then changes[V.packagePath(path)]=false end
@@ -212,6 +247,7 @@ function A.apply(op,names,localPkg,optional)
     end
     verifyPlan(records)
     transact(changes,records)
+    D.installed=records
     local report=op.." "..table.concat(names," ")
     D.log("apt "..report)
     pcall(D.write,"/var/log/apt/history",(D.read("/var/log/apt/history","")..report.."\n"):sub(-4096))
@@ -219,4 +255,25 @@ end
 A.index=index
 function A.clean()
     if fs.exists("/dos"..cache) then fs.delete("/dos"..cache) end
+end
+
+
+-- Native privileges are available only to modules pinned inside the verified base.
+local loaded={}
+function D.has(name)
+    D.installed=D.installed or A.list()
+    local pkg=D.installed[name]
+    return pkg~=nil and not pkg.removed
+end
+function D.ext(name)
+    assert(D.has(name),"Run sudo apt update and sudo apt install "..name)
+    local ref=assert(A.trusted()[name],"Unknown native package")
+    assert(ref.Source,"Cannot load a metapackage")
+    if loaded[name] then return loaded[name] end
+    local code=assert(D.read("/usr/share/"..name..".lua"),"Missing module. Reinstall "..name)
+    assert(D.hash(code)==ref.CodeHash,"Changed module. Reinstall "..name)
+    local factory=assert(load(code,"@"..ref.Source,"t",_ENV))
+    local result=assert(factory(D),"Missing module interface")
+    loaded[name]=result
+    return result
 end

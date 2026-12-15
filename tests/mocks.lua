@@ -74,7 +74,13 @@ function fs.open(path,mode)
         return {write=function(s) assert(fs.getFreeSpace()>=#s-500,"Disk full") H.disk[p]=H.disk[p]..s end,close=function() end}
     end
     if not H.disk[p] then return nil,"Missing "..p end
-    return {readAll=function() return H.disk[p] end,close=function() end}
+    local data,at=H.disk[p],1
+    return {readAll=function() return data:sub(at) end,read=function(n)
+        if at>#data then return end
+        local s=data:sub(at,at+n-1)
+        at=at+#s
+        return s
+    end,close=function() end}
 end
 local function encode(v)
     if type(v)=="string" then return ("%q"):format(v) end
@@ -107,7 +113,8 @@ os.epoch=function() H.serial=H.serial+1 return 1000000+H.serial end
 os.startTimer=function(delay) H.serial=H.serial+1 H.timers[H.serial]=H.time+delay return H.serial end
 os.cancelTimer=function(id) H.timers[id]=nil end
 os.queueEvent=function(...) H.events[#H.events+1]=table.pack(...) end
-os.pullEventRaw=function()
+os.pullEventRaw=function(filter)
+    if H.ctx and H.ctx.process.current then return coroutine.yield(filter) end
     if #H.events>0 then return table.unpack(table.remove(H.events,1)) end
     local id,first
     for timer,deadline in pairs(H.timers) do
