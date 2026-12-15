@@ -50,7 +50,7 @@ D.cmd("dpkg","-l | -s|-L|-r NAME | -i FILE.dospkg","Manage local DOS packages. D
     return locked(function()
         if op=="-r" then A.apply("remove",{name})
         elseif op=="-i" then
-            local pkg=assert(textutils.unserializeJSON(D.fs.read(p,name)),"Corrupt package")
+            local pkg=assert(textutils.unserializeJSON(D.fs.read(p,name),{parse_empty_array=false}),"Corrupt package")
             A.apply("install",{pkg.Package},pkg)
         else error("Use dpkg --help") end
     end)

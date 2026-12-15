@@ -8,6 +8,7 @@ fetch_file() {
 }
 fetch_file "$url" dist/test-cobalt.jar
 fetch_file "$url.sha256" dist/test-cobalt.sha256
+sha256sum dist/test-cobalt.jar
 printf '%s  dist/test-cobalt.jar\n' "$(cut -c1-64 dist/test-cobalt.sha256)" | sha256sum --check -
 fetch_file "$rom/apis/textutils.lua" dist/test-textutils.lua
 fetch_file "$rom/modules/main/cc/expect.lua" dist/test-expect.lua

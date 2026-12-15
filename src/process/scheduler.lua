@@ -35,6 +35,7 @@ function K.send(p,id,data)
     enqueue(id,"ipc",p.pid,data)
 end
 local function finish(p,code)
+    if p.temporary then D.fs.cleanup(p) end
     p.state,p.code="TERMINATED",code
     K.tasks[p.pid]=nil
     if K.focus==p.pid then K.focus=p.ppid end
@@ -77,6 +78,10 @@ local function step(p,e,private)
 end
 function K.dispatch(...)
     local e=table.pack(...)
+    if (e[1]=="http_success" or e[1]=="http_failure") and D.net then
+        local owner=D.net.active[e[2]]
+        if K.tasks[owner] then step(K.tasks[owner],e,true) return end
+    end
     if e[1]=="timer" and K.timers[e[2]] then
         local pid=K.timers[e[2]]
         K.timers[e[2]]=nil

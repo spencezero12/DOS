@@ -110,14 +110,21 @@ local function script(p,s,a)
     local old=p.env
     p.env=D.copy(old)
     for i=1,9 do p.env[tostring(i)]=a[i] or "" end
-    local ok,out,code=pcall(D.exec,p,s:gsub("\r",""):gsub("\n",";"):gsub(";[; ]*;",";"))
+    local body={}
+    for _,line in ipairs(D.lines(s:gsub("\r",""))) do
+        if line:find("%S") and not line:match("^%s*#") then
+            body[#body+1]=line:gsub("%s+#.*$",""):gsub(";%s*$","")
+        end
+    end
+    local ok,out,code=pcall(D.exec,p,table.concat(body,";"))
     p.env=old
     assert(ok,out)
     return out,code
 end
 function D.invoke(p,a,input)
     local name=table.remove(a,1)
-    local cmd=D.commands[name]
+    local cmd=D.commands[name] or D.commands[name:match("^/bin/([^/]+)$")]
+    if cmd then name=name:gsub("^/bin/","") end
     if p.alias[name] then
         local alias={}
         for v in p.alias[name]:gmatch("%S+") do alias[#alias+1]=v end
@@ -186,6 +193,7 @@ function D.exec(p,s)
 end
 function D.shell(p)
     p.logout=false
+    p.temporary={}
     local function complete(line)
         local part=line:match("([^%s]*)$")
         local choices={}
@@ -214,6 +222,7 @@ function D.shell(p)
         end
     end
     pcall(V.write,p,p.u.home.."/.history",table.concat(p.history,"\n"))
+    V.cleanup(p)
 end
 D.cmd("dsh","FILE [args]","Run a DSH script with $1 to $9.",function(p,a)
     return script(p,V.read(p,table.remove(a,1)),a)

@@ -15,7 +15,7 @@ compiler = shutil.which("luac5.2") or shutil.which("texluac")
 assert compiler
 run(sys.executable, "tools/build.py", "--check")
 sources = list(Path("src").rglob("*.lua"))
-for path in sources + list(Path(".").glob("*.lua")) + list(Path("tests").glob("*.lua")) + list(Path("dist").glob("*.lua")):
+for path in sources + list(Path(".").glob("*.lua")) + list(Path("tests").glob("*.lua")) + list(Path("dist").glob("dos-*.lua")):
     run(compiler, "-p", str(path))
 for path in sources:
     text = path.read_text()

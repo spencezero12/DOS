@@ -58,15 +58,23 @@ local function resolve(p,path,noFollow,depth)
     return path
 end
 V.resolve=resolve
+local function builtin(path)
+    local name=path:match("^/bin/([^/]+)$")
+    return name and D.commands and D.commands[name]
+end
 function V.stat(p,path,nolink)
     path=resolve(p,path,nolink)
+    if builtin(path) then return {uid=0,gid=0,mode="755",path=path,size=0,dir=false} end
     local h=host(path)
     assert(fs.exists(h),path..": not found")
     local m=D.copy(stat(path))
     m.dir,m.size,m.path=fs.isDir(h),fs.getSize(h),path
     return m
 end
-function V.exists(p,path) return fs.exists(host(resolve(p,path))) end
+function V.exists(p,path)
+    path=resolve(p,path)
+    return builtin(path)~=nil or fs.exists(host(path))
+end
 function V.access(p,path,bit)
     path=resolve(p,path)
     check(p,path,bit)
@@ -76,6 +84,7 @@ function V.list(p,path)
     path=V.access(p,path,4)
     check(p,path,1)
     local a={}
+    if path=="/bin" and D.commands then a=D.sorted(D.commands) end
     for _,name in ipairs(fs.list(host(path))) do
         if path~="/" or name:sub(1,1)~="." then a[#a+1]=name end
     end
@@ -91,6 +100,7 @@ local virtual={
 function V.read(p,path)
     path=V.access(p,path,4)
     if virtual[path] then return virtual[path]() end
+    if builtin(path) then return builtin(path).usage.."\n" end
     local hpath=host(path)
     assert(fs.exists(hpath) and not fs.isDir(hpath),path..": not a regular file")
     assert(fs.getSize(hpath)<=524288,"File exceeds 512 KiB limit")
@@ -165,7 +175,7 @@ function V.set(p,path,mode,uid,gid)
     path=V.stat(p,path).path
     local m=D.copy(stat(path))
     assert(p.u.uid==0 or (m.uid==p.u.uid and not uid and not gid),"Permission denied")
-    assert(not protected[path] and not virtual[path],"Essential path")
+    assert(not protected[path] and not virtual[path] and not builtin(path),"Essential path")
     if mode then assert(mode:match("^[0-7][0-7][0-7]$"),"Expected octal mode") m.mode=mode end
     m.uid,m.gid=uid or m.uid,gid or m.gid
     update(path,m)
@@ -186,6 +196,24 @@ function V.mount(p,side,name)
     end
 end
 V.mounts=mounts
+function V.temp(p)
+    for i=1,64 do
+        local name=("/tmp/dos-%d-%d-%d"):format(p.pid,os.epoch("utc"),i)
+        if not V.exists(p,name) then
+            V.write(p,name,"")
+            p.temporary=p.temporary or {}
+            p.temporary[#p.temporary+1]=name
+            return name
+        end
+    end
+    error("No free temporary filename")
+end
+function V.cleanup(p)
+    for _,path in ipairs(p.temporary or {}) do
+        if meta[path] and meta[path].uid==p.u.uid then pcall(V.remove,p,path,false) end
+    end
+    p.temporary=nil
+end
 function V.packagePath(path)
     assert(path==V.norm("/",path) and path==resolve(D.admin,path),"Unsafe package path")
     assert(path:match("^/usr/bin/[%w._-]+$") or path:match("^/usr/share/[%w._-]+$")

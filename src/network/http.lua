@@ -5,7 +5,7 @@ function N.url(s)
     assert(type(s)=="string" and #s<=2048 and not s:find("[%s%c\\]"),"Invalid URL")
     local host=s:match("^https?://([^/?#]+)")
     assert(host and host:match("^[%w%.%-]+:?%d*$") and not host:find("@"),"Expected http(s) URL without credentials")
-    return s:gsub("#.*$","")
+    return (s:gsub("#.*$",""))
 end
 function N.resolve(base,link)
     link=link:gsub("&amp;","&")
@@ -59,7 +59,7 @@ function N.request(url,limit,headers,body)
     url=N.url(url)
     for i=1,5 do
         assert(not N.active[url],"Request already running")
-        N.active[url]=true
+        N.active[url]=D.process.current and D.process.current.pid or true
         N.requests=N.requests+1
         local ok,status,data,head=pcall(once,url,limit or 262144,headers,body)
         N.active[url]=nil

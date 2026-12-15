@@ -67,6 +67,7 @@ function D.copy(t)
 end
 function D.lines(s)
     local out={}
+    if s=="" then return out end
     for line in (s:gsub("\n$","").."\n"):gmatch("(.-)\n") do out[#out+1]=line end
     return out
 end

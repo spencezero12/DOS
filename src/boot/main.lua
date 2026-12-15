@@ -19,6 +19,7 @@ local function boot()
     D.hostname=D.read("/etc/hostname","dos"):match("[%w_-]+") or "dos"
     D.language=D.read("/etc/lang","en"):match("es") or "en"
     D.log("Boot "..D.version.." "..mode)
+    assert(D.users.users.root and D.users.shadow.root,"Damaged accounts. Restore the last known backup.")
     D.packages.recover()
     D.init()
     D.process.run()
@@ -35,4 +36,4 @@ if not ok then
     print("Recovery: CraftOS. Re-run installer with repair.")
 elseif D.exit=="reboot" then os.reboot()
 elseif D.exit=="shutdown" then os.shutdown()
-elseif D.exit=="uninstall" then shell.run("/dos-uninstall.lua") end
+elseif D.exit=="uninstall" then assert(loadfile("/dos-uninstall.lua"))() end

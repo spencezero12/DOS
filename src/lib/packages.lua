@@ -12,6 +12,7 @@ local function valid(name)
     return type(name)=="string" and name:match("^[a-z][a-z0-9%-]*$") and #name<=48
 end
 local function version(s)
+    assert(type(s)=="string","Missing package version")
     local a,b,c=s:match("^(%d+)%.(%d+)%.(%d+)$")
     assert(a and #a<=4 and #b<=4 and #c<=4,"Expected x.y.z version")
     return tonumber(a)*100000000+tonumber(b)*10000+tonumber(c)
@@ -63,7 +64,7 @@ function A.update()
                     assert(url:sub(1,1)=="/","Use HTTPS or absolute path")
                     body=V.read(D.admin,url)
                 end
-                local data=assert(textutils.unserializeJSON(body),"Invalid package index")
+                local data=assert(textutils.unserializeJSON(body,{parse_empty_array=false}),"Invalid package index")
                 assert(data.Channel==name and type(data.Packages)=="table","Incorrect channel")
                 for _,pkg in ipairs(data.Packages) do
                     A.check(pkg)
@@ -187,7 +188,7 @@ function A.apply(op,names,localPkg,optional)
         if #keep>0 then r.Files,r.removed=keep,true else records[name]=nil end
     end
     if op=="upgrade" then
-        for _,name in ipairs(D.sorted(records)) do if not records[name].removed then add(name,false) end end
+        for _,name in ipairs(D.sorted(records)) do if not records[name].removed and not records[name].Essential then add(name,false) end end
     elseif op=="autoremove" then
         local used={}
         local function mark(name)

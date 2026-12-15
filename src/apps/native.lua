@@ -2,6 +2,7 @@ local D=...
 local U,V,K,c=D.tui,D.fs,D.process,D.cmd
 local function editor(p,path)
     local lines=V.exists(p,path) and D.lines(V.read(p,path)) or {""}
+    if #lines==0 then lines[1]="" end
     local x,y,modified,offset=1,1,false,0
     U.frame(function()
         while true do
@@ -119,7 +120,7 @@ local function environment(p,argv,stdin,buffer)
         services={status=function(n) return D.services.control(n,"status") end},
         packages={list=function() return D.packages.list() end},
         tui={},log=function(s) D.log(p.u.name.." "..tostring(s)) end}
-    for _,name in ipairs({"read","write","list","stat","exists","mkdir"}) do
+    for _,name in ipairs({"read","write","list","stat","exists","mkdir","temp"}) do
         local fn=V[name]
         api.fs[name]=function(...) return fn(p,...) end
     end
