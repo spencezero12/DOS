@@ -1,0 +1,133 @@
+local H=dofile("tests/mocks.lua")
+local disk=H.disk
+disk["startup.lua"]="-- prior startup\n"
+disk["other"]="foreign"
+local offline=assert(loadfile("dist/dos-offline.lua"))
+local function answers()
+    H.input={"miko","es","sam","example1","example1","example2","example2","y"}
+end
+H.free=6000
+assert(not pcall(offline))
+H.free=1000000
+answers()
+H.failWrite="dos-uninstall.lua"
+assert(not pcall(offline))
+assert(not fs.exists("/dos") and disk["startup.lua"]=="-- prior startup\n")
+answers()
+offline()
+assert(H.reboots==1 and fs.exists("/dos/.system") and not disk["dos/etc/shadow"]:find("example",1,true))
+H.report("PASS clean install, rollback and capacity. Mock bytes",H.used())
+H.input={"sam","example2","echo TESTSHELL","sleep 0.1 &","fg","sudo craftos","example2"}
+assert(loadfile("/startup.lua"))()
+local D=assert(H.ctx,table.concat(H.printed,"\n"))
+assert(D.exit=="craftos" and #H.input==0 and table.concat(H.printed):find("TESTSHELL",1,true),table.concat(H.printed,"\n"))
+H.report("PASS full boot, login, job, timer, sudo, CraftOS return")
+D.exit=nil
+local p={pid=12,env={}}
+D.process.focus=p.pid
+D.users.session(p,D.users.users.sam)
+D.pause=function() end
+local function run(s,expected,rc)
+    local out,code=D.exec(p,s)
+    assert(code==(rc or 0),s.." ["..tostring(code).."] "..out)
+    if expected then assert(out==expected,s.." expected "..expected.." got "..out) end
+    return out
+end
+local count=0
+for name in pairs(D.commands) do
+    local usage=run(name.." --help")
+    assert(#usage>#name and run("man "..name)==usage)
+    count=count+1
+end
+H.report("PASS help and man for",count,"commands")
+run("pwd","/home/sam\n")
+run([[echo "hello $USER" > file; echo test >> file; cat < file | grep hello]],"hello sam\n")
+run("echo z > x; echo a >> x; cat x | sort | head -n 1","a\n")
+run("echo abc | grep z || echo ok","ok\n")
+run([[export A=one; echo '$A' "$A" a\ b]],"$A one a b\n")
+run([[fn greet 'echo $1'; greet world]],"world\n")
+run([[alias ll 'ls -a'; echo a > here; echo h*]],"here\n")
+run([[if 'grep nothing here' 'echo bad' 'echo good']],"good\n")
+run([[repeat 2 'echo $i']],"1\n2\n")
+run([[echo ']],nil,2)
+run("cat /etc/shadow",nil,1)
+run("echo data > /etc/hostname",nil,1)
+run("mkdir box; touch box/a; ln -s box/a aliasfile; echo word > aliasfile; cat box/a","word\n")
+run("ln -s /etc/shadow shadowlink; cat shadowlink",nil,1)
+run("ln -s cycle cycle; cat cycle",nil,1)
+run("echo foo | sed s/o/a/g | tr f b","baa\n")
+run("echo a:b | cut -d : -f 2","b\n")
+run("printf '%s %d' ok 7","ok 7")
+run("echo hola | tee retained | wc","1 1 5\n")
+run("cp retained copy; mv copy moved; rm moved")
+run("chmod 000 retained; cat retained",nil,1)
+run("chmod 600 retained; cat retained","hola\n")
+run("echo Hello > retained")
+H.failMove="/dos/home/sam/retained"
+run("echo broken > retained",nil,1)
+run("cat retained","Hello\n")
+H.report("PASS shell, permissions, links, pipelines, redirection and write recovery")
+local N=D.net
+http={get=function(opts)
+    if opts.url=="https://test/next" then return H.response("",302,{Location="/file"}) end
+    return H.response("\0\255abc")
+end}
+run("wget https://test/next binary")
+assert(disk["dos/home/sam/binary"]=="\0\255abc")
+run("wget https://test/next binary",nil,1)
+assert(not pcall(N.request,"https://test/",2))
+assert(not pcall(N.request,"file:///bad"))
+http.get=function() return nil,"offline" end
+run("wget https://test/none missing",nil,1)
+assert(not fs.exists("/dos/home/sam/missing"))
+local page,links=N.html('<script>alert(1)</script><a href="../home">Home</a> <img src="/p.png">',"https://test/dir/a")
+assert(not page:find("alert",1,true) and links[1].url=="https://test/home" and links[2].image)
+H.input={"https://discord.com/api/webhooks/123/fake","@everyone","n"}
+run("discord send","Cancelled\n")
+H.input={"https://discord.com/api/webhooks/123/fake","@everyone","y"}
+http.post=function(opts)
+    assert(opts.redirect==false and opts.body:find('"parse":[]',1,true))
+    return H.response("{}",200)
+end
+run("discord send","Sent\n")
+H.report("PASS bounded binary HTTP, disconnect, browser and mock Discord consent")
+run("apt update",nil,1)
+D.users.session(p,D.users.users.root)
+run("apt update","3 packages indexed\n")
+run("apt install hello")
+run("hello","Hello from DOS\n")
+run("dpkg -r greetings",nil,1)
+run("echo custom > /etc/opt/greetings; apt reinstall greetings; cat /etc/opt/greetings","custom\n")
+run("apt remove hello; apt autoremove")
+assert(not fs.exists("/dos/usr/bin/hello") and fs.exists("/dos/etc/opt/greetings"))
+run("apt purge greetings")
+assert(not fs.exists("/dos/etc/opt/greetings"))
+run("apt remove dos-base",nil,1)
+H.failMove="/dos/usr/bin/hello"
+run("apt install hello",nil,1)
+assert(not fs.exists("/dos/usr/share/greeting") and not D.packages.list().hello)
+D.fs.write(p,"pkg.dospkg",H.file("dist/today.dospkg"))
+run("dpkg -i pkg.dospkg")
+run("dpkg -L today","/usr/bin/today\n")
+local pkgs=D.packages.index()
+pkgs.greetings.Depends={"hello"}
+D.save("/var/cache/apt/index",{channel="stable",packages=pkgs})
+run("apt install hello",nil,1)
+pkgs.hello.Files["/usr/bin/hello"]="broken"
+assert(not pcall(D.packages.check,pkgs.hello))
+pkgs.hello.Files["/usr/bin/../../etc/passwd"]="x"
+assert(not pcall(D.packages.check,pkgs.hello))
+H.report("PASS local repository, dependencies, conflicts, config preservation, corruption, rollback and DPKG")
+disk["dos/other.data"]="foreign"
+disk["dos/etc/rc.d/enabled"]="bad"
+H.input={"y"}
+offline("repair")
+assert(disk["dos/other.data"]=="foreign" and disk["dos/home/sam/retained"]=="Hello\n")
+assert(not fs.exists("/dos/etc/rc.d/enabled"))
+H.input={"n","UNINSTALL"}
+assert(loadfile("/dos-uninstall.lua"))()
+assert(disk["startup.lua"]=="-- prior startup\n" and disk.other=="foreign" and not fs.exists("/dos"))
+local preserved=false
+for path,body in pairs(disk) do if path:match("^dos%-uninstalled%-%d+/other.data$") and body=="foreign" then preserved=true end end
+assert(preserved)
+H.report("PASS repair, backup and removal")
