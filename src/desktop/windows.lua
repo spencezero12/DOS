@@ -35,7 +35,7 @@ function M:active()
 end
 function M:focus(w)
     local i=index(self.windows,w)
-    if not i then return end
+    if not i or self:active()==w then return end
     table.remove(self.windows,i)
     self.windows[#self.windows+1]=w
     self.space,w.hidden=w.space,false
@@ -128,6 +128,8 @@ function M:close(w,force)
     if w.task then
         for id in pairs(w.task.jobs or {}) do if K.tasks[id] then pcall(K.signal,D.admin,id,"TERM") end end
     end
+    if self.drag and self.drag.w==w then self.drag=nil end
+    if self.capture==w then self.capture=nil end
     w.closed=true
     table.remove(self.windows,i)
     self:wake()
@@ -192,47 +194,82 @@ function M:open(name,arg,place)
     self:wake()
     return w
 end
-function M:pointer(e,button,x,y,twice)
-    if e=="mouse_up" then
-        local drag=self.drag
-        self.drag=nil
-        if drag and drag.kind=="move" and (x==1 or x==self.w) and self.w>=40 then
-            drag.w:geometry(x==1 and 1 or floor(self.w/2)+1,2,floor(self.w/2),self.h-3)
+function M:resetPointer()
+    self.drag,self.capture,self.clickTarget,self.x,self.y=nil,nil,nil,nil,nil
+    self.coords=G.resolution(self.target,self.conf.mode)
+end
+local function move(m,d,x,y)
+    local w=d.w
+    if d.kind=="move" then
+        local left=bound(x-d.dx,1,m.w-w.w+1)
+        local top=bound(y-d.dy,2,m.h-w.h-1)
+        if w.x~=left or w.y~=top then
+            w.x,w.y=left,top
+            m.dirty,m.motion=true,true
         end
-        return
+    else
+        -- Anchor the top left. Resizing past an edge must not move the window.
+        local width=bound(x-w.x+1,20,m.w-w.x+1)
+        local height=bound(y-w.y,5,m.h-w.y-1)
+        if width~=w.w or height~=w.h then
+            w.w,w.h=width,height
+            m.dirty,m.motion,m.resize=true,true,w
+        end
     end
-    if e=="mouse_drag" and self.drag then
-        local w=self.drag.w
-        if self.drag.kind=="move" then
-            w.x=bound(x-self.drag.dx,1,self.w-w.w+1)
-            w.y=bound(y,2,self.h-w.h-1)
-        else w:geometry(w.x,w.y,x-w.x+1,y-w.y) end
-        self:wake()
+end
+function M:pointer(e,button,x,y,twice)
+    local d=self.drag
+    if d and (e=="mouse_up" or e=="mouse_drag") then
+        if button~=d.button then return true end
+        move(self,d,x,y)
+        if e=="mouse_up" then
+            self.drag=nil
+            if d.kind=="move" and (x==1 or x==self.w) and self.w>=40 then
+                local split=floor(self.w/2)
+                d.w:geometry(x==1 and 1 or split+1,2,x==1 and split or self.w-split,self.h-3)
+            end
+        end
         return true
     end
+    if self.capture and (e=="mouse_drag" or e=="mouse_up") then
+        local w=self.capture
+        if e=="mouse_up" then self.capture=nil end
+        w:send(e,button,bound(x-w.x+1,1,w.w),bound(y-w.y,1,w.h),false,D.copy(self.mods))
+        return true
+    end
+    if e=="mouse_click" then self.capture,self.drag=nil,nil end
     for i=#self.windows,1,-1 do
         local w=self.windows[i]
-        local u,v=x-w.x+1,y-w.y
+        local pos=G.point(self.coords,x,y,w)
+        if not pos then return true end
+        local u,v=pos.u,pos.v
         if w.space==self.space and not w.hidden and u>=1 and u<=w.w and v>=0 and v<=w.h then
             if e=="mouse_click" then
+                twice=twice and self.clickTarget==w and self.clickButton==button
+                self.clickTarget,self.clickButton=w,button
                 self:focus(w)
                 if v==0 then
-                    if u>=w.w-1 then self:close(w)
-                    elseif u>=w.w-3 or twice then w:expand(false)
-                    elseif u>=w.w-5 then w.hidden=true
-                    elseif button==2 then self:windowMenu(w)
-                    elseif not w.full then self.drag={kind="move",w=w,dx=u-1} end
+                    if button==2 then self:windowMenu(w)
+                    elseif u>=w.w-1 then self:close(w)
+                    elseif u>=w.w-3 then w:expand(false)
+                    elseif u>=w.w-5 then w.hidden=true self:wake()
+                    elseif twice then w:expand(false)
+                    elseif not w.restore and button==1 then
+                        self.drag={kind="move",w=w,dx=x-w.x,dy=y-w.y,button=button}
+                    end
                     return true
-                elseif u==w.w and v==w.h and not w.full then
-                    self.drag={kind="resize",w=w}
+                elseif u==w.w and v==w.h and not w.restore and button==1 then
+                    self.drag={kind="resize",w=w,button=button}
                     return true
                 end
+                self.capture=w
             end
             if w.crash then if e=="mouse_click" then self:close(w,true) end
             else w:send(e,button,u,v,twice,D.copy(self.mods)) end
             return true
         end
     end
+    if e=="mouse_click" then self.clickTarget=nil end
 end
 function M:compose(base,only)
     local a=G.canvas(self.w,self.h)

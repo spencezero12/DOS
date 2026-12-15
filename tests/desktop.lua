@@ -1,24 +1,6 @@
-local H=dofile("tests/mocks.lua")
+local H,D,K,flush,dispatch,key,start,writes=dofile("tests/desktop_env.lua")
 local disk=H.disk
-local noop=function() end
-os.date=os.date or function(s)
-    if s=="!*t" then return {year=2026,month=12,day=14} end
-    return "12:00"
-end
-local n=0
-keys=setmetatable({},{__index=function(t,k) n=n+1 t[k]=n return n end})
-local writes=0
-term.current=function() return term end
-term.getPaletteColor=function() return 1,1,1 end
-term.setPaletteColor,term.setCursorPos,term.clear=noop,noop,noop
-term.setTextColor,term.setBackgroundColor=noop,noop
-term.blit=function(s,f,b) assert(#s==#f and #s==#b) writes=writes+#s end
-H.input={"miko","es","sam","example1","example1","example2","example2","y"}
-assert(loadfile("dist/dos-offline.lua"))()
-H.input={"sam","example2","sudo apt update","example2","sudo apt install dos-desktop-full","example2","sudo craftos","example2"}
-assert(loadfile("/startup.lua"))()
-local D=assert(H.ctx)
-assert(D.has("dos-desktop-full") and D.exit=="craftos",table.concat(H.printed,"\n"))
+local function noop() end
 assert(D.fs.read(D.admin,"/usr/share/dpx.lua")==H.file("src/graphics/dpx.lua"))
 assert(not fs.exists("/dos/usr/share/dpx.lua") and D.fs.exists(D.admin,"/usr/share/dpx.lua"))
 assert(not pcall(D.fs.write,D.admin,"/usr/share/dpx.lua","edited"))
@@ -26,31 +8,8 @@ assert(not pcall(D.fs.remove,D.admin,"/usr/share/dpx.lua"))
 assert(table.concat(D.fs.list(D.admin,"/usr/share")," "):find("dpx.lua",1,true))
 assert(H.used()<380000)
 H.report("PASS offline shared read-only modules and full desktop. Bytes",H.used())
-D.exit=nil
-local K=D.process
-K.tasks,K.mail,K.timers,H.timers,H.events={},{},{},{},{}
-local function flush()
-    for i=1,300 do
-        K.drain()
-        local ready
-        for timer,t in pairs(H.timers) do if t<=H.time then ready=timer break end end
-        if ready then H.timers[ready]=nil K.dispatch("timer",ready)
-        elseif #K.mail==0 then return end
-    end
-    error("Unbounded work")
-end
-local function dispatch(...) K.dispatch(...) flush() end
-local function key(k) dispatch("key",keys[k]) end
-local function start(cmd)
-    local p=K.spawn(D.admin,"desktop test",function(t)
-        D.users.session(t,D.users.users.sam)
-        H.out,H.code=D.exec(t,cmd)
-    end,true)
-    flush()
-    return assert(D.desktop,H.out or ("Desktop failed "..p.state)),p
-end
 local m,p=start("startx")
-assert(m.w==51 and m.h==19 and writes>=969 and #m.windows==0)
+assert(m.w==51 and m.h==19 and writes()>=969 and #m.windows==0)
 local function healthy(w)
     assert(w and w.app and w.ui and not w.crash,w and (w.crash or w.name) or "No window")
     return w

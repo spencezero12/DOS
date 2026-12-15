@@ -77,7 +77,29 @@ function D.autostart(p)
 end
 D.cmd("audio","devices|status|play FILE|queue FILE|stop|pause|resume|volume N|mute|unmute|device NAME|test",
     "Control the optional DAS speaker server.",function(p,a) return D.ext("das").command(p,a) end,1,2)
-D.cmd("dpx","[MONITOR]","Report character, sextant and virtual dimensions.",function(p,a)
+D.cmd("dpx","[MONITOR|calibrate]","Show dimensions or check pointer mapping in DSH. Q exits.",function(p,a)
+    if a[1]=="calibrate" then
+        if p.pid~=D.process.focus or D.desktop then return "Press F12 and run dpx calibrate in DSH.\n",1 end
+        local g,mode=D.ext("dpx"),D.preferences(p).mode
+        D.tui.frame(function()
+            local x,y=1,1
+            while true do
+                local r=g.resolution(term,mode)
+                local point=g.point(r,x,y)
+                term.clear()
+                D.tui.row(1,("DPX %dx%d | click corners | Q exits"):format(r.cols,r.lines),true)
+                if point then
+                    D.tui.row(2,("Cell %d,%d  2x3 starts %d,%d"):format(x,y,point.sx,point.sy))
+                    D.tui.row(3,("Virtual center %d,%d (%dx%d)"):format(point.vx,point.vy,r.virtualWidth,r.virtualHeight))
+                    term.setCursorPos(x,y) term.write("+")
+                end
+                local e,k,u,v=os.pullEvent()
+                if e=="key" and k==keys.q then break end
+                if e=="mouse_click" or e=="mouse_drag" then x,y=u,v end
+            end
+        end)
+        return
+    end
     local t=a[1] and peripheral.wrap(a[1]) or term
     local s=D.ext("dpx").resolution(t,D.preferences(p).mode)
     return ("%dx%d cells | %dx%d positions | %dx%d virtual\n"):format(s.cols,s.lines,s.width,s.height,s.virtualWidth,s.virtualHeight)

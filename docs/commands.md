@@ -32,7 +32,7 @@ Use `man NAME` or `NAME --help` in DSH. Replace example paths, PIDs, device name
 | `dos-update [check]` | Check develop or stage a verified update. The installer asks before replacing DOS. | `dos-update check` |
 | `dosconfig` | Choose language or accent. | `dosconfig` |
 | `dpkg -l \| -s\|-L\|-r NAME \| -i FILE.dospkg` | Manage local DOS packages. Dependencies must already be installed. | `dpkg -s hello` |
-| `dpx [MONITOR]` | Report character, sextant and virtual dimensions. | `dpx` |
+| `dpx [MONITOR\|calibrate]` | Show dimensions or check pointer mapping in DSH. Q exits. | `dpx` |
 | `dsh FILE [args]` | Run a DSH script with $1 to $9. | `dsh demo.dsh sam` |
 | `du [DIR] [NAME]` | Walk a tree without following links. find filters by substring. du counts bytes. | `du .` |
 | `echo [words]` | Print arguments separated by spaces. | `echo 'Hello DOS'` |

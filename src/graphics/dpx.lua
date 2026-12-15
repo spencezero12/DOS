@@ -20,6 +20,15 @@ function G.resolution(target,mode)
     local v=G.modes[mode] or {w*2,h*3}
     return {cols=w,lines=h,width=w*2,height=h*3,virtualWidth=v[1],virtualHeight=v[2]}
 end
+-- A CC pointer identifies a whole cell. Report its covered sample range,
+-- never invent a more precise click than the device delivered.
+function G.point(r,x,y,w)
+    if x<1 or y<1 or x>r.cols or y>r.lines then return end
+    local left,top=2*x-1,3*y-2
+    return {x=x,y=y,u=w and x-w.x+1 or x,v=w and y-w.y or y,
+        sx=left,sy=top,vx=1+floor((x-.5)*r.virtualWidth/r.cols),
+        vy=1+floor((y-.5)*r.virtualHeight/r.lines)}
+end
 local function damage(s,x,y,w,h)
     local r=s.dirty
     if not r then s.dirty={x,y,x+w-1,y+h-1}

@@ -66,9 +66,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/graphics/dpx.lua",
-      "CodeHash": "d4aba52f3d27f58863b18e89c4c87e673620d24425c320a3244bb7c85f36a565",
-      "Installed-Size": 15197,
-      "SHA256": "e5354185a007e5bfc7929eba8b6566142d1204865d23c794da87072972f800ac"
+      "CodeHash": "e953225ed57c1c1c603c5edd4ad9ee565c191ec0d674cd699fe08cbd6c4bb35f",
+      "Installed-Size": 15633,
+      "SHA256": "1c828dce46880b3a1d380eea74e685fde34f0d36269a523a0dee18cfb4f7bfb9"
     },
     {
       "Package": "dgtk",
@@ -102,9 +102,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/windows.lua",
-      "CodeHash": "709a424ff061760cf9ee71a5f9c5d250c1e7889f126208dc4286d759d1de71ad",
-      "Installed-Size": 9672,
-      "SHA256": "487f8fe091c71057a2d2558a72948225a22fd9d0ee8e84889cef427308b7511c"
+      "CodeHash": "e594c999496886cbfaf6581feb68f2e13d4ad1aab7de076f5f033c39239f214c",
+      "Installed-Size": 11273,
+      "SHA256": "f318262123cc57c015e30b3d42dd4f6c14b50610482b24ea52b8af719248fd8b"
     },
     {
       "Package": "dde-themes",
@@ -158,9 +158,9 @@
       "Conflicts": [],
       "Files": {},
       "Source": "src/desktop/shell.lua",
-      "CodeHash": "2342f33c936f77350d690ba4871ce771aeba6cd99b9a772a6e9953858faf8583",
-      "Installed-Size": 15362,
-      "SHA256": "dded3ac9d2d1ace8dc9eb3d2b7b75b5a4fd950808659396eeb753fb9cc2c4218"
+      "CodeHash": "2a9a7bc8f67fbae0c59f15429c14d698207e66fba1948da96f33c6d6cc25aa87",
+      "Installed-Size": 15735,
+      "SHA256": "cc170c90605766c527603405a27f8f8970986cdd54713e68b5adb184ad56b944"
     },
     {
       "Package": "dde",

@@ -51,6 +51,7 @@ local function setup(m)
         if not self.safe then D.savePreferences(self.p,self.conf) end
     end
     function m:background()
+        self:resetPointer()
         local t=self.target
         local mono=not t.isColor() or self.conf.theme=="mono"
         local colors=D.copy(themes[self.conf.theme] or themes.night)
@@ -118,6 +119,7 @@ local function button(m,a,x,y,text,fn,fg,bg)
     m.hits[#m.hits+1]={x=x,y=y,last=x+#text-1,fn=fn}
 end
 local function paint(m)
+    if m.resize then m.resize:refresh() m.resize=nil end
     local before=os.epoch("utc")
     local active=m:active()
     local full=active and active.full
@@ -192,6 +194,7 @@ local function paint(m)
 end
 local function input(m,e,k,x,y)
     local active=m:active()
+    local touch=e=="monitor_touch"
     local mods=m.mods
     if e=="monitor_touch" then
         if k~=m.side then return end
@@ -253,7 +256,9 @@ local function input(m,e,k,x,y)
             twice=m.x==x and m.y==y and now-(m.clickTime or 0)<=m.conf.double
             m.x,m.y,m.clickTime=x,y,now
         end
-        if m:pointer(e,k,x,y,twice) then return end
+        local handled=m:pointer(e,k,x,y,twice)
+        if touch then m.drag,m.capture=nil,nil end
+        if handled then return end
         if e=="mouse_click" then
             if k==2 then m:launcher() return end
             for _,h in ipairs(m.hits or {}) do if y==h.y and x>=h.x and x<=h.last then h.fn() return end end
@@ -292,7 +297,13 @@ local function loop(m)
         elseif (e=="term_resize" and not m.side) or (e=="monitor_resize" and k==m.side) then
             m.w,m.h=m.target.getSize()
             if m.w<22 or m.h<10 then break end
-            for _,w in ipairs(m.windows) do w.full,w.restore=nil,nil w:geometry(w.x,w.y,w.w,w.h) end
+            m.resize=nil
+            for _,w in ipairs(m.windows) do
+                if w.restore then
+                    w:geometry(1,2,m.w,m.h-3)
+                    if w.full then w.y,w.h=1,m.h-1 end
+                else w:geometry(w.x,w.y,w.w,w.h) end
+            end
             m:background()
         elseif e=="key" or e=="key_up" or e=="char" or e=="paste" or e=="monitor_touch" or e:match("^mouse") then
             m.inputAt=os.epoch("utc")
