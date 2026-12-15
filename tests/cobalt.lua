@@ -19,5 +19,6 @@ local env=setmetatable({require=romRequire,dofile=function() return romRequire e
 strings=assert(load(files["dist/test-strings.lua"],"@strings","t",env))()
 assert(load(files["dist/test-textutils.lua"],"@textutils","t",env))()
 romText=env
+romDFPWM=assert(load(files["dist/test-dfpwm.lua"],"@dfpwm","t",env))()
 dofile("tests/"..test..".lua")
 return true

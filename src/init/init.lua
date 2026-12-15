@@ -12,7 +12,12 @@ function D.login(p)
             D.log("Login "..name)
             U.session(p,U.users[name])
             if D.mode~="quiet" then print(D.language=="es" and "Bienvenido a DOS. Escribe help." or "Welcome to DOS. Type help.") end
+            if D.mode~="single" and D.autostart then
+                local ok=pcall(D.autostart,p)
+                if not ok then printError("Desktop unavailable. Try dde --safe-mode") end
+            end
             D.shell(p)
+            if D.audio then D.audio.stop() end
             for id in pairs(p.jobs) do
                 if K.tasks[id] then pcall(K.signal,D.admin,id,"TERM") end
             end

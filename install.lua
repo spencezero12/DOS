@@ -1,8 +1,8 @@
 -- DOS source installer. Pin both the commit and the expected payload digest.
 -- The bootstrap carries its own verification primitive so no fetched code runs
 -- before verification. tools/build.py --pin updates only these two constants.
-local revision="69a411b975ae6b7a15024d45fffde23a157952fa"
-local expected="65a1ab920675a38f6a0fec0df13da815fb2c18a05eb1f4d0cc05562214c38e30"
+local revision="8774c5a74113cb0d4ddfb7ccc9d64dab2aedaf38"
+local expected="1b59701201e3df24f8ff5fab8513563d1bcb8837273e711daae693866301eea3"
 local mode=...
 assert(http and http.get and fs and bit32 and textutils and os.getComputerID,"Requires CC:Tweaked with HTTP enabled")
 local function sha256(data)
@@ -79,4 +79,4 @@ for i,path in ipairs(manifest.files) do
     hashes[i]=path.."\0"..sha256(data).."\n"
 end
 assert(sha256(table.concat(hashes))==expected,"Source integrity failure. No files installed.")
-assert(load(files["src/boot/setup.lua"],"@setup","t",_ENV))(files,mode)
+assert(load(files["src/boot/setup.lua"],"@setup","t",_ENV))(files,mode,revision,expected)

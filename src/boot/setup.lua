@@ -1,5 +1,5 @@
 -- Receives verified sources from the online bootstrap or the offline bundle.
-local files,mode=...
+local files,mode,revision,digest=...
 local stage,old,marker="/dos-stage","/dos-previous","/dos-install.state"
 local launcher="/startup.lua"
 local remove="/dos-uninstall.lua"
@@ -77,6 +77,11 @@ end
 system["/.system/version.lua"]=("return %q\n"):format(version)
 for _,path in ipairs({"/dev/null","/proc/uptime","/proc/version","/sys/hostname"}) do defaults[path]="" end
 defaults["/sbin/init"]="/.system/src/init/init.lua\n"
+if digest then system["/.system/digest"]=digest end
+if revision then
+    assert(#revision==40 and revision:match("^%x+$"),"Invalid revision")
+    system["/.system/revision"]=revision
+end
 local count,estimate=0,36000
 local function measure(path)
     if not fs.isDir(path) then return math.max(500,fs.getSize(path)) end
@@ -85,7 +90,11 @@ local function measure(path)
     return size
 end
 for _,data in pairs(system) do estimate=estimate+math.max(#data,500) count=count+1 end
-if repair then estimate=estimate+measure("/dos") end
+if repair then
+    for _,name in ipairs(fs.list("/dos")) do
+        if name~=".system" then estimate=estimate+measure("/dos/"..name) end
+    end
+end
 if fs.exists(launcher) then estimate=estimate+2*fs.getSize(launcher) end
 local free=fs.getFreeSpace("/")
 assert(free=="unlimited" or free>=estimate,"Insufficient space. Need "..estimate.." free bytes")
@@ -169,6 +178,52 @@ local function prepare()
     local db=stage.."/var/lib/apt/status"
     local installed=textutils.unserialize(get(db) or "{}")
     assert(type(installed)=="table","Restore package database from backup")
+    if repair then
+        local registry=assert(textutils.unserializeJSON(files["repository/stable/Packages.json"],{parse_empty_array=false}))
+        for _,entry in ipairs(registry.Packages) do
+            local rec=installed[entry.Package]
+            if entry.Meta and rec and rec.Meta and not rec.removed then
+                entry.auto=rec.auto
+                installed[entry.Package]=entry
+            end
+            if entry.Source and rec and rec.Source and not rec.removed then
+                local target="/usr/share/"..entry.Package..".lua"
+                assert(rec.Files[1]==target,"Unrecognized installed path")
+                local existing=get(stage..target)
+                assert(not (rec.Bundled and existing),"Unmanaged file conflicts with "..target)
+                local data=files[entry.Source] or existing
+                if not data and rec.Bundled then data=get("/dos/.system/"..entry.Source) end
+                if not data or crypto.hash(data)~=entry.CodeHash then
+                    assert(revision and http,"Supply offline media for "..entry.Package)
+                    local h,_,bad=http.get({url="https://raw.githubusercontent.com/spencezero12/DOS/"..revision.."/"..entry.Source,
+                        binary=true,redirect=false,timeout=20})
+                    if bad then bad.close() end
+                    assert(h,"Module unavailable")
+                    local ok,bytes=pcall(h.read,32769)
+                    local status=h.getResponseCode()
+                    h.close()
+                    assert(ok and status==200,"Could not refresh "..entry.Package)
+                    data=bytes
+                end
+                assert(data and crypto.hash(data)==entry.CodeHash,"Package update failed verification")
+                if files[entry.Source] then
+                    entry.Bundled=true
+                    if existing then fs.delete(stage..target) end
+                else put(stage..target,data) end
+                entry.auto=rec.auto
+                entry.Files={target}
+                installed[entry.Package]=entry
+            end
+        end
+        for _,rec in pairs(installed) do
+            if rec.Source or rec.Meta then
+                for _,name in ipairs(rec.Depends) do
+                    assert(installed[name] and not installed[name].removed,"Install required package first: "..name)
+                end
+            end
+        end
+        if fs.exists(stage.."/var/cache/apt/index") then fs.delete(stage.."/var/cache/apt/index") end
+    end
     installed["dos-base"]={Package="dos-base",Version=version,Description="DOS core",Depends={},Conflicts={},Recommends={},Files={},Essential=true}
     save(db,installed)
     for path,data in pairs(system) do assert(get(stage..path)==data,"Verification failed") end

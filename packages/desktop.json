@@ -1,0 +1,21 @@
+{
+  "dpx": ["graphics/dpx", "Packed RGB surfaces and differential sextant output", []],
+  "dgtk": ["desktop/toolkit", "Window widgets, forms and layouts", ["dpx"]],
+  "dwm": ["desktop/windows", "Cooperative window compositor", ["dgtk"]],
+  "dde-themes": ["desktop/themes", "Desktop palettes", ["dpx"]],
+  "dde-wallpapers": ["desktop/wallpaper", "Background renderer and image cache", ["dpx"]],
+  "dde-core": ["desktop/shell", "Desktop launcher, taskbar and input routing", ["dwm","dde-themes","dde-wallpapers"]],
+  "dde": ["", "Desktop with files, terminal, editor and settings", ["dde-core","dos-terminal","dos-files","dos-editor","dos-settings"]],
+  "das": ["audio/server", "Background PCM, WAV and DFPWM mixer", []],
+  "dos-terminal": ["applications/terminal", "Tabbed DSH console", ["dde-core"]],
+  "dos-files": ["applications/files", "File manager and trash", ["dde-core"]],
+  "dos-editor": ["applications/editor", "Tabbed source editor", ["dde-core"]],
+  "dos-image-viewer": ["applications/viewer", "Image viewer and wallpaper picker", ["dde-core"]],
+  "dos-settings": ["applications/settings", "Preferences and accounts", ["dde-core"]],
+  "dos-task-manager": ["applications/tasks", "Task and hardware monitors", ["dde-core"]],
+  "dos-software-center": ["applications/software", "APT and DPKG management", ["dde-core"]],
+  "dos-browser": ["applications/browser", "Tabbed static browser", ["dde-core","dos-image-viewer"]],
+  "dos-discord": ["applications/discord", "Discord bot channel client", ["dde-core","dos-image-viewer"]],
+  "dos-media-player": ["applications/media", "Audio library, spectrum and volume", ["dde-core","das"]],
+  "dos-desktop-full": ["", "All desktop components", ["dde","dos-task-manager","dos-software-center","dos-browser","dos-discord","dos-media-player"]]
+}

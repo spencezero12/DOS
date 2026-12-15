@@ -8,6 +8,7 @@ local function enqueue(id,...)
     assert(#K.mail<256,"IPC queue full")
     K.mail[#K.mail+1]={id,table.pack(...)}
 end
+K.post=enqueue
 function K.spawn(parent,name,fn,focus)
     assert(#D.sorted(K.tasks)<64,"Process limit")
     K.next=K.next+1

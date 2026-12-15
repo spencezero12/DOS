@@ -1,14 +1,14 @@
 -- Read the registry without starting an interactive console.
 local D={fs={},process={},users={},net={},peer={},tui={},packages={}}
 for _,path in ipairs({"shell/dsh","commands/files","commands/text","commands/system",
-    "commands/network","commands/packages","apps/native","apps/web"}) do
+    "commands/network","commands/packages","apps/native","apps/web","commands/update","commands/desktop"}) do
     assert(loadfile("src/"..path..".lua"))(D)
 end
 local names={}
 for k in pairs(D.commands) do names[#names+1]=k end
 table.sort(names)
 local examples={
-    alias="ll 'ls -la'",apropos="directory",apt="install hello",bg="7",browser="https://example.com",
+    audio="status",dde="--safe-mode",["dos-update"]="check",alias="ll 'ls -la'",apropos="directory",apt="install hello",bg="7",browser="https://example.com",
     calc="'(4+3)*5'",calendar="2026 12",cat="notes",cd="/tmp",chmod="600 notes",chown="sam notes",
     cp="notes copy",curl="https://example.com",cut="-d , -f 2 data.csv",
     discord="read CHANNEL_ID",dsh="demo.dsh sam",du=".",dpkg="-s hello",echo="'Hello DOS'",

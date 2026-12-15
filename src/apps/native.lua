@@ -124,6 +124,7 @@ local function environment(p,argv,stdin,buffer)
         local fn=V[name]
         api.fs[name]=function(...) return fn(p,...) end
     end
+    if D.extendSdk then D.extendSdk(p,api) end
     if K.focus==p.pid then api.tui.page=U.page api.tui.menu=U.menu end
     local function output(...)
         local words={}

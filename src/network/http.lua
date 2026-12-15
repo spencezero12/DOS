@@ -25,8 +25,8 @@ function N.resolve(base,link)
     if path2~="/" and link:match("^[^?]*/%??$") then path2=path2.."/" end
     return (N.url(origin..path2..suffix))
 end
-local function once(url,limit,headers,body)
-    local opts={url=url,binary=true,timeout=12,redirect=false,headers=headers or {},body=body}
+local function once(url,limit,headers,body,method)
+    local opts={url=url,binary=true,timeout=12,redirect=false,headers=headers or {},body=body,method=method}
     local ok,h,_,bad=pcall(body and http.post or http.get,opts)
     if not ok then error("HTTP request interrupted or refused",0) end
     h=h or bad
@@ -35,6 +35,11 @@ local function once(url,limit,headers,body)
         local code=h.getResponseCode()
         local head={}
         for k,v in pairs(h.getResponseHeaders()) do head[k:lower()]=v end
+        if code==429 then
+            local raw=h.read(2048) or ""
+            local json=textutils.unserializeJSON(raw)
+            if type(json)=="table" then head["retry-after"]=head["retry-after"] or json.retry_after end
+        end
         if code<200 or code>=300 then return code,"",head end
         assert((tonumber(head["content-length"]) or 0)<=limit,"Download too large")
         local t,n={},0
@@ -82,4 +87,22 @@ function N.download(p,url,path)
     assert(not D.fs.exists(p,path),"Destination changed")
     D.fs.write(p,path,data)
     return ("%d bytes saved to %s\n"):format(#data,path)
+end
+
+
+-- Authenticated requests never redirect or return server error text to the console.
+function N.discord(method,path,token,body)
+    assert(N.enabled and http and http.get,"HTTP disabled")
+    assert(({GET=true,POST=true,PUT=true,DELETE=true})[method] and path:sub(1,1)=="/","Invalid Discord operation")
+    assert(token:match("^[%w_.%-]+$") and #token<=256,"Use a bot token")
+    local url="https://discord.com/api/v10"..path
+    assert(not N.active[url],"Request busy")
+    local headers={Authorization="Bot "..token,["Content-Type"]="application/json"}
+    N.active[url]=D.process.current and D.process.current.pid or true
+    N.requests=N.requests+1
+    local ok,status,s,head=pcall(once,url,262144,headers,body,method)
+    N.active[url]=nil
+    if not ok then return 0,nil,{} end
+    N.bytes=N.bytes+#s
+    return status,s,head
 end

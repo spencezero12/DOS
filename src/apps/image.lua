@@ -116,6 +116,7 @@ local function palette(data)
     return pal
 end
 -- A sextant has five mask bits. Swap inks when the last sample is foreground.
+M.palette=palette
 function M.cell(s,pal)
     local a,b,wide=s[1],s[1],0
     for i=1,5 do for j=i+1,6 do

@@ -14,3 +14,9 @@ This development build is for a disposable game computer. Anyone with access to 
 ## Reporting
 
 Use private vulnerability reporting on the repository if available. Otherwise open a minimal issue requesting a private contact route without exploit details, credentials, webhook URLs, private messages, world saves or personal information. Include version, device and affected component. Revoke any exposed credential through its provider first. Review [issue 3](https://github.com/spencezero12/DOS/issues/3) before a release decision.
+
+## Development updates and desktop sessions
+
+`dos-update` trusts the current develop installer metadata over HTTPS. The descriptor is parsed as text, and execution is limited to the verified system payload after a user prompt. An attacker controlling the repository could supply new digests. Pin a reviewed revision if following develop is inappropriate. Keep offline bundles and full backups protected. Backups include the password verifier database.
+
+DDE applications share the desktop and clipboard. The graphical Discord client holds one bot token per connected window. Its HTTPS requests to the fixed API never follow redirects. Attachment and avatar requests do not receive the Authorization header. Posts require confirmation. Reaction choices are explicit writes. The active channel is polled in the background, including when minimized. Close or disconnect before leaving the computer, review the bot's channel permissions and revoke the test credential afterwards. Clearing references cannot guarantee memory erasure. Native modules are privileged, and ordinary SDK scripts still rely on cooperative scheduling.

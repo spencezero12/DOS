@@ -19,6 +19,8 @@ function V.norm(cwd,path)
     return "/"..table.concat(a,"/")
 end
 local function host(path)
+    local bundled=D.cachedSource and D.cachedSource(path)
+    if bundled then return "/dos"..bundled,true end
     for mount,device in pairs(mounts) do
         if path==mount or path:sub(1,#mount+1)==mount.."/" then
             return device..path:sub(#mount+1),true
@@ -85,6 +87,14 @@ function V.list(p,path)
     check(p,path,1)
     local a={}
     if path=="/bin" and D.commands then a=D.sorted(D.commands) end
+    if path=="/usr/share" and D.cachedSource then
+        for name,pkg in pairs(D.packages.trusted()) do
+            local leaf=name..".lua"
+            if pkg.Source and D.cachedSource(path.."/"..leaf) and not fs.exists("/dos"..path.."/"..leaf) then
+                a[#a+1]=leaf
+            end
+        end
+    end
     for _,name in ipairs(fs.list(host(path))) do
         if path~="/" or name:sub(1,1)~="." then a[#a+1]=name end
     end
@@ -116,7 +126,7 @@ local protected={["/"]=true,["/etc/passwd"]=true,["/etc/shadow"]=true,["/etc/gro
 local function writable(p,path,remove)
     assert(not protected[path] and not virtual[path] and not path:match("^/bin/"),"Essential path")
     local h,mount=host(path)
-    assert(not mount,"Read-only mount")
+    assert(not mount,"Read-only mount or bundled module")
     local dir=parent(path)
     assert(fs.isDir(host(dir)),"Missing parent directory")
     if remove or not fs.exists(h) then
@@ -173,6 +183,7 @@ function V.remove(p,path,dir)
 end
 function V.set(p,path,mode,uid,gid)
     path=V.stat(p,path).path
+    assert(not (D.cachedSource and D.cachedSource(path)),"Read-only bundled module")
     local m=D.copy(stat(path))
     assert(p.u.uid==0 or (m.uid==p.u.uid and not uid and not gid),"Permission denied")
     assert(not protected[path] and not virtual[path] and not builtin(path),"Essential path")
@@ -220,4 +231,13 @@ function V.packagePath(path)
         or path:match("^/etc/opt/[%w._-]+$"),"Disallowed package path")
     assert(not meta[path],"User-managed path")
     return path
+end
+
+-- Private streaming reader for trusted codecs. Never expose a physical path.
+function V.stream(p,path)
+    path=V.access(p,path,4)
+    local real=host(path)
+    assert(fs.exists(real) and not fs.isDir(real),"Expected a local file")
+    local h=assert(fs.open(real,"rb"))
+    return h,fs.getSize(real)
 end

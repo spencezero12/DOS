@@ -7,6 +7,7 @@ Use `man NAME` or `NAME --help` in DSH. Replace example paths, PIDs, device name
 | `alias NAME BODY` | Define a function with positional arguments or a word alias. | `alias ll 'ls -la'` |
 | `apropos [COMMAND]` | List commands, open one entry or search descriptions. | `apropos directory` |
 | `apt update\|upgrade\|list\|clean\|autoremove\|search\|show\|install\|reinstall\|remove\|purge [names]` | Refresh the selected index or manage packages. install --optional includes recommendations. | `apt install hello` |
+| `audio devices\|status\|play FILE\|queue FILE\|stop\|pause\|resume\|volume N\|mute\|unmute\|device NAME\|test` | Control the optional DAS speaker server. | `audio status` |
 | `bg [PID]` | Resume a job. fg waits and collects output. | `bg 7` |
 | `browser URL` | Browse static HTML and text. Enter opens numbered links, F2 saves, Q goes back. | `browser https://example.com` |
 | `calc EXPRESSION` | Evaluate quoted arithmetic using + - * / % ^ and parentheses. | `calc '(4+3)*5'` |
@@ -22,13 +23,16 @@ Use `man NAME` or `NAME --help` in DSH. Replace example paths, PIDs, device name
 | `curl URL` | Return up to 256 KiB via HTTP GET. | `curl https://example.com` |
 | `cut -d SEP -f N [FILE]` | Extract a field using a single delimiter. | `cut -d , -f 2 data.csv` |
 | `date` | Show UTC time. | `date` |
+| `dde [--safe-mode\|--monitor SIDE\|--reset-config\|--autostart on/off]` | Start the optional desktop. F1 menu, F12 return to DSH. | `dde --safe-mode` |
 | `df` | Show free bytes and total disk capacity reported by CraftOS. | `df` |
 | `discord read CHANNEL_ID \| send` | Read with a bot or send via webhook. Credentials are prompted and never saved. | `discord read CHANNEL_ID` |
 | `diskutil` | Show free bytes and total disk capacity reported by CraftOS. | `diskutil` |
 | `dmesg` | Read recent system log. | `dmesg` |
 | `dos-uninstall` | Request controlled root exit. | `dos-uninstall` |
+| `dos-update [check]` | Check develop or stage a verified update. The installer asks before replacing DOS. | `dos-update check` |
 | `dosconfig` | Choose language or accent. | `dosconfig` |
 | `dpkg -l \| -s\|-L\|-r NAME \| -i FILE.dospkg` | Manage local DOS packages. Dependencies must already be installed. | `dpkg -s hello` |
+| `dpx [MONITOR]` | Report character, sextant and virtual dimensions. | `dpx` |
 | `dsh FILE [args]` | Run a DSH script with $1 to $9. | `dsh demo.dsh sam` |
 | `du [DIR] [NAME]` | Walk a tree without following links. find filters by substring. du counts bytes. | `du .` |
 | `echo [words]` | Print arguments separated by spaces. | `echo 'Hello DOS'` |
@@ -87,6 +91,8 @@ Use `man NAME` or `NAME --help` in DSH. Replace example paths, PIDs, device name
 | `shutdown` | Request controlled root exit. | `shutdown` |
 | `sleep SECONDS` | Suspend the current task. | `sleep 2` |
 | `sort [FILE]` | Sort lines, collapse adjacent duplicates or count newlines, words and bytes. | `sort notes` |
+| `startdde [--safe-mode\|--monitor SIDE\|--reset-config\|--autostart on/off]` | Start the optional desktop. F1 menu, F12 return to DSH. | `startdde` |
+| `startx [--safe-mode\|--monitor SIDE\|--reset-config\|--autostart on/off]` | Start the optional desktop. F1 menu, F12 return to DSH. | `startx` |
 | `stat PATH` | Describe file type or metadata. | `stat notes` |
 | `su [USER]` | Enter a nested login shell. logout returns. | `su sam` |
 | `sudo COMMAND [args]` | Run one command as root after authenticating. | `sudo apt update` |

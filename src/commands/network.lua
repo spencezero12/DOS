@@ -44,7 +44,10 @@ end,0,1)
 c("monitor","SIDE [TEXT]","Query size or write one row on a monitor.",function(_,a)
     assert(peripheral.getType(a[1])=="monitor","Monitor required")
     local m=peripheral.wrap(a[1])
-    if a[2] then m.write(a[2]) end
+    if a[2] then
+        assert(not D.desktop or D.desktop.side~=a[1],"Monitor owned by DDE")
+        m.write(a[2])
+    end
     local w,h=m.getSize()
     return w.."x"..h.." cells\n"
 end,1,2)

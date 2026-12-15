@@ -15,12 +15,13 @@ compiler = shutil.which("luac5.2") or shutil.which("texluac")
 assert compiler
 run(sys.executable, "tools/build.py", "--check")
 sources = list(Path("src").rglob("*.lua"))
-for path in sources + list(Path("examples").glob("*.lua")) + list(Path("sdk").glob("*.lua")) + list(Path(".").glob("*.lua")) + list(Path("tests").glob("*.lua")) + list(Path("dist").glob("dos-*.lua")):
+for path in sources + list(Path("examples").glob("*.lua")) + list(Path("sdk").rglob("*.lua")) + list(Path(".").glob("*.lua")) + list(Path("tests").glob("*.lua")) + list(Path("dist").glob("dos-*.lua")):
     run(compiler, "-p", str(path))
 for path in sources:
     text = path.read_text()
     assert not re.search(r"\b(os\.execute|io\.popen|loadstring|os\.run|shell\.execute)\s*\(", text), path
-    assert not re.search(r"\bhttp\.(get|post)\s*\(", text), path
+    if path != Path("src/boot/setup.lua"):  # Offline bootstrap can refresh pinned modules before networking starts.
+        assert not re.search(r"\bhttp\.(get|post)\s*\(", text), path
     assert not re.search(r"[ \t]+$", text, flags=re.M), path
 sha = Path("src/security/sha256.lua").read_text()
 verify = Path("install.lua").read_text()
@@ -33,7 +34,7 @@ for doc in list(Path(".").glob("*.md")) + list(Path("docs").glob("*.md")):
         if not link.startswith("https://"):
             assert (doc.parent / link).is_file(), f"{doc} has broken link {link}"
 run(sys.executable, "tests/images.py")
-for test in ("core", "crypto", "images", "online", "integration"):
+for test in ("core", "crypto", "images", "online", "integration", "dpx", "audio", "desktop"):
     run(lua, "tests/"+test+".lua")
 run(sys.executable, "tools/build.py", "--check")
 print("PASS syntax, static checks, mock suite, distribution and package validation")

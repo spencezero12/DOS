@@ -31,3 +31,32 @@ Report only step numbers, device and version, pass/fail, redacted errors, free s
 - [ ] Repeat on Computer, both Turtles, both Pocket Computers and Advanced Monitor before assigning compatibility ratings.
 - [ ] Rebuild twice. Verify checksums, package contents, license and all manuals against the release candidate.
 - [ ] Freeze the release candidate, record in-game evidence and obtain explicit owner approval for main and stable publication.
+
+## Desktop acceptance in Minecraft
+
+All twenty observations below require a real target. Synthetic test results belong in the [development log](../DEVELOPMENT.md). Use a copied world and a restricted test bot. Keep sensitive data out of the report. Mark unavailable hardware, denied access and missing permission as blocked.
+
+| Step | Exercise | Expected evidence |
+| --- | --- | --- |
+| 1 | Migrate a copy of dev.1 using the new installer with `update`. Boot DOS and log in. | Old user file, package, account, free space and backup confirmed. |
+| 2 | Run `sudo apt update`, `sudo apt install dos-desktop-full` and `startx`. | Desktop and launcher on a local Advanced Computer. |
+| 3 | Select a local wallpaper, change theme, then compare native and high. | Color stability, conversion cost, legibility and actual monitor size recorded. |
+| 4 | Open, overlap, move, tile, minimize and close several windows. | Working focus, redraw and keyboard alternatives. |
+| 5 | Open Terminal, create a file, then open another tab. | DSH command succeeds with isolated tab state. |
+| 6 | Browse the file in Files, copy it, move the copy to Trash. | Original survives. |
+| 7 | Open Editor, edit, save, reopen and check an unsaved draft. | Exact content and reported recovery behavior. |
+| 8 | Download a permitted PNG in Browser, open Photos, zoom and save. | Original bytes preserved and image displayed. |
+| 9 | Play a DFPWM track while using other apps. Pause, resume and reconnect the Speaker. | Actual sound, changing spectrum, no permanent desktop freeze. |
+| 10 | Install hello from Software and run it. | Correct admin prompt, package status and output. |
+| 11 | Open Discord with an authorized temporary bot. | Masked field and appropriate server list. |
+| 12 | Select an allowed private text channel and check exclusion of denied channels. | Correct server, channel and identity. |
+| 13 | Read known test messages and request an older page. | Compare order, updates and permission failures without copying content. |
+| 14 | Cancel a post. Only with explicit permission confirm one test post. | No post on cancellation, exactly one authorized bot message, no mentions. |
+| 15 | Open and save a permitted small attachment. | Display, intact download and no API credentials sent to the CDN. |
+| 16 | Receive an authorized incoming test message while another window has focus. | Unread count, notification and actual chime. Disconnect and revoke the test credential. |
+| 17 | Close DDE with F12 and repeat on an external Advanced Monitor. | Palette and scale restore. Check touch input and detachment. |
+| 18 | Run `dos-update check` in DSH, test a blocked request and retry. | Version and revision shown. No partial write after failure. |
+| 19 | Reboot with auto-start enabled. Repeat with `startup single`. | Desktop after login, accessible recovery and root authentication. |
+| 20 | Verify saved per-user preferences and open positions. | Correct theme and wallpaper. No token restoration. |
+
+On separate copies test the offline installer, low disk space, an interrupted update and restoration of the previous tree. Record input-to-submit times, changed cells and FPS on the same scene and screen before drawing conclusions about performance. Confirm which key combinations reach the game. The stock desktop uses one device at a time.
