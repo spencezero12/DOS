@@ -221,3 +221,12 @@ function V.packagePath(path)
     assert(not meta[path],"User-managed path")
     return path
 end
+
+-- Private streaming reader for trusted codecs. Never expose a physical path.
+function V.stream(p,path)
+    path=V.access(p,path,4)
+    local real=host(path)
+    assert(fs.exists(real) and not fs.isDir(real),"Expected a local file")
+    local h=assert(fs.open(real,"rb"))
+    return h,fs.getSize(real)
+end
